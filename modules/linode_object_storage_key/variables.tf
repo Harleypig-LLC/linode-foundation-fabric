@@ -20,7 +20,7 @@ variable "regions" {
 
   validation {
     condition = var.regions == null || alltrue([
-      for region in coalesce(var.regions, []) : can(regex("^[a-z]{2}-[a-z0-9]+$", region))
+      for region in coalesce(var.regions, []) : can(regex("^[a-z]{2}-[a-z]+(-[0-9]+)?$", region))
     ])
     error_message = "Each region must be a valid Object Storage region code (e.g. us-east, us-mia)."
   }
@@ -42,7 +42,7 @@ variable "bucket_access" {
 
   validation {
     condition = alltrue([
-      for b in var.bucket_access : b.region == null || can(regex("^[a-z]{2}-[a-z0-9]+$", b.region))
+      for b in var.bucket_access : b.region == null || can(regex("^[a-z]{2}-[a-z]+(-[0-9]+)?$", b.region))
     ])
     error_message = "Each bucket_access region must be a valid Object Storage region code (e.g. us-east, us-mia)."
   }

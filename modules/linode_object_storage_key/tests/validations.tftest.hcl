@@ -57,6 +57,30 @@ run "rejects_invalid_region" {
   expect_failures = [var.regions]
 }
 
+run "accepts_new_style_and_numbered_regions" {
+  command = plan
+
+  variables {
+    regions = ["us-mia", "jp-tyo-3"]
+  }
+}
+
+run "accepts_new_style_region" {
+  command = plan
+
+  variables {
+    region = "us-mia" # a region id newer than the old allow-list
+  }
+}
+
+run "accepts_numbered_region" {
+  command = plan
+
+  variables {
+    region = "jp-tyo-3" # a numbered region id
+  }
+}
+
 run "rejects_invalid_bucket_permissions" {
   command = plan
 
@@ -83,6 +107,18 @@ run "rejects_invalid_bucket_region" {
   }
 
   expect_failures = [var.bucket_access]
+}
+
+run "accepts_numbered_bucket_region" {
+  command = plan
+
+  variables {
+    bucket_access = [{
+      bucket_name = "my-app-assets"
+      permissions = "read_only"
+      region      = "jp-tyo-3" # a numbered region id
+    }]
+  }
 }
 
 run "example_basic_plans" {
