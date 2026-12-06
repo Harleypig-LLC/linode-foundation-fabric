@@ -78,6 +78,38 @@ run "accepts_numbered_region" {
   }
 }
 
+run "encryption_defaults_to_null" {
+  command = plan
+
+  assert {
+    condition     = var.encryption == null
+    error_message = "encryption should default to null, leaving the value to the provider"
+  }
+}
+
+run "encryption_reaches_the_resource" {
+  command = plan
+
+  variables {
+    encryption = "disabled"
+  }
+
+  assert {
+    condition     = linode_volume.this.encryption == "disabled"
+    error_message = "the configured encryption should be planned on the volume"
+  }
+}
+
+run "rejects_invalid_encryption" {
+  command = plan
+
+  variables {
+    encryption = "on" # only enabled or disabled
+  }
+
+  expect_failures = [var.encryption]
+}
+
 run "rejects_negative_linode_id" {
   command = plan
 

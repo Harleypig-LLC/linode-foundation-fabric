@@ -33,6 +33,17 @@ variable "region" {
   }
 }
 
+variable "encryption" {
+  description = "Whether Block Storage Disk Encryption is enabled or disabled on the volume: enabled or disabled. Null leaves it to the provider, which plans enabled on create. Changing it on an existing volume forces replacement, destroying the volume and its data."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.encryption == null ? true : contains(["enabled", "disabled"], var.encryption)
+    error_message = "encryption must be enabled or disabled."
+  }
+}
+
 variable "linode_id" {
   description = "The Linode ID to attach the volume to."
   type        = number
