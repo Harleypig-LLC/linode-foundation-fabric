@@ -100,6 +100,7 @@ No modules.
 | <a name="input_label"></a> [label](#input\_label) | The label of the Linode Volume. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | The region where this volume will be deployed. | `string` | n/a | yes |
 | <a name="input_size"></a> [size](#input\_size) | Size of the Volume in GB. | `number` | n/a | yes |
+| <a name="input_encryption"></a> [encryption](#input\_encryption) | Whether Block Storage Disk Encryption is enabled or disabled on the volume: enabled or disabled. Null leaves it to the provider, which plans enabled on create. Changing it on an existing volume forces replacement, destroying the volume and its data. | `string` | `null` | no |
 | <a name="input_linode_id"></a> [linode\_id](#input\_linode\_id) | The Linode ID to attach the volume to. | `number` | `null` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | An array of tags applied to this object. | `list(string)` | `[]` | no |
 | <a name="input_timeouts"></a> [timeouts](#input\_timeouts) | The timeouts configuration for the Linode volume. | <pre>object({<br/>    create = optional(string)<br/>    update = optional(string)<br/>    delete = optional(string)<br/>  })</pre> | `null` | no |

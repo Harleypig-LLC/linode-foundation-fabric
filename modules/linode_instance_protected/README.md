@@ -299,8 +299,10 @@ No modules.
 
 | Name | Description |
 |------|-------------|
+| <a name="output_has_user_data"></a> [has\_user\_data](#output\_has\_user\_data) | Whether the Linode instance was created with user data (metadata.user\_data). |
 | <a name="output_instance_id"></a> [instance\_id](#output\_instance\_id) | The ID of the Linode instance. |
-| <a name="output_instance_ip_address"></a> [instance\_ip\_address](#output\_instance\_ip\_address) | The public IP address of the Linode instance. |
+| <a name="output_instance_ip_address"></a> [instance\_ip\_address](#output\_instance\_ip\_address) | The public IPv4 address of the Linode instance: an address from its ipv4 set other than private\_ip\_address. Where the Linode holds more than one public IPv4 (a reserved IP, an additional address), this is the lowest in lexicographic order, which is stable across runs but not necessarily the one Linode assigned first; read the reserved address from its own module where that matters. Null if the Linode has no public IPv4. |
+| <a name="output_instance_ipv6"></a> [instance\_ipv6](#output\_instance\_ipv6) | The IPv6 SLAAC address of the Linode instance, as the API reports it: with its /128 prefix length, which an AAAA record needs stripped (split("/", ...)[0]). |
 | <a name="output_instance_private_ip_address"></a> [instance\_private\_ip\_address](#output\_instance\_private\_ip\_address) | The private IP address of the Linode instance, if enabled. |
 | <a name="output_instance_status"></a> [instance\_status](#output\_instance\_status) | The status of the Linode instance. |
 | <a name="output_interface_generation"></a> [interface\_generation](#output\_interface\_generation) | The interface model the Linode runs on (linode or legacy\_config), as the API reports it. Pass it to linode\_instance\_config's interface\_generation, so a Linode the account put on Linode Interfaces by default is still treated as one. |

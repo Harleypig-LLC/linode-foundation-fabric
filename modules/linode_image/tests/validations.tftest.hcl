@@ -70,6 +70,30 @@ run "rejects_invalid_region" {
   expect_failures = [var.region]
 }
 
+run "accepts_new_style_region" {
+  command = plan
+
+  variables {
+    # region is the upload path, which excludes linode_id/disk_id.
+    linode_id = null
+    disk_id   = null
+    file_path = "image.img.gz"
+    region    = "us-mia" # a region id newer than the old allow-list
+  }
+}
+
+run "accepts_numbered_region" {
+  command = plan
+
+  variables {
+    # region is the upload path, which excludes linode_id/disk_id.
+    linode_id = null
+    disk_id   = null
+    file_path = "image.img.gz"
+    region    = "jp-tyo-3" # a numbered region id
+  }
+}
+
 run "rejects_invalid_replica_region" {
   command = plan
 
@@ -78,6 +102,14 @@ run "rejects_invalid_replica_region" {
   }
 
   expect_failures = [var.replica_regions]
+}
+
+run "accepts_new_style_and_numbered_replica_regions" {
+  command = plan
+
+  variables {
+    replica_regions = ["us-mia", "jp-tyo-3"]
+  }
 }
 
 run "rejects_bad_file_hash" {

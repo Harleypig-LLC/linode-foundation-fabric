@@ -61,6 +61,22 @@ run "rejects_invalid_region" {
   expect_failures = [var.region]
 }
 
+run "accepts_new_style_region" {
+  command = plan
+
+  variables {
+    region = "us-mia" # a region id newer than the old allow-list
+  }
+}
+
+run "accepts_numbered_region" {
+  command = plan
+
+  variables {
+    region = "jp-tyo-3" # a numbered region id
+  }
+}
+
 run "rejects_invalid_type" {
   command = plan
 

@@ -3,12 +3,8 @@ variable "region" {
   type        = string
 
   validation {
-    condition = contains([
-      "ap-west", "ca-central", "ap-southeast", "us-central", "us-west",
-      "us-southeast", "us-east", "eu-west", "ap-south", "eu-central",
-      "ap-northeast"
-    ], var.region)
-    error_message = "Region must be a valid Linode region."
+    condition     = can(regex("^[a-z]{2}-[a-z]+(-[0-9]+)?$", var.region))
+    error_message = "Region must be a valid Linode region id, e.g. us-east, us-mia or jp-tyo-3."
   }
 }
 

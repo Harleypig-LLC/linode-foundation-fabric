@@ -28,12 +28,19 @@ variable "region" {
   type        = string
 
   validation {
-    condition = contains([
-      "ap-west", "ca-central", "ap-southeast", "us-central", "us-west",
-      "us-southeast", "us-east", "eu-west", "ap-south", "eu-central",
-      "ap-northeast"
-    ], var.region)
-    error_message = "Region must be a valid Linode region."
+    condition     = can(regex("^[a-z]{2}-[a-z]+(-[0-9]+)?$", var.region))
+    error_message = "Region must be a valid Linode region id, e.g. us-east, us-mia or jp-tyo-3."
+  }
+}
+
+variable "encryption" {
+  description = "Whether Block Storage Disk Encryption is enabled or disabled on the volume: enabled or disabled. Null leaves it to the provider, which plans enabled on create. Changing it on an existing volume forces replacement, destroying the volume and its data."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.encryption == null ? true : contains(["enabled", "disabled"], var.encryption)
+    error_message = "encryption must be enabled or disabled."
   }
 }
 

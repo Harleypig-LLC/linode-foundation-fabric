@@ -1,9 +1,10 @@
 resource "linode_volume" "this" {
-  label     = var.label
-  size      = var.size
-  region    = var.region
-  linode_id = var.linode_id
-  tags      = var.tags
+  label      = var.label
+  size       = var.size
+  region     = var.region
+  encryption = var.encryption
+  linode_id  = var.linode_id
+  tags       = var.tags
 
   dynamic "timeouts" {
     for_each = var.timeouts != null ? [var.timeouts] : []
