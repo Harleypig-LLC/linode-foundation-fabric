@@ -9,6 +9,13 @@ This library is **generic and reusable**; it holds no account-specific
 configuration. It is consumed by git ref (`?ref=vX.Y.Z`) from a root
 configuration that manages the live account.
 
+The modules are a **foundation**, not a finished design. Each one works on its
+own, but they are meant to be composed and extended into what your own
+configuration needs. [`examples/dns`](examples/dns) is a worked example: it
+composes `linode_domain`, `linode_domain_record` and `linode_rdns` from one
+`locals` block into a zone with its records and reverse DNS. Each module's own
+`examples/` directory shows that module alone.
+
 ## Modules
 
 Each module under `modules/` wraps the Linode resource of the same name:
@@ -65,7 +72,7 @@ Each module under `modules/` wraps the Linode resource of the same name:
 
 ```hcl
 module "volumes" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.1.0"
 
   volumes = {
     data = { label = "data", region = "us-east", size = 20 }
@@ -75,10 +82,10 @@ module "volumes" {
 
 ## Requirements
 
-- **Terraform >= 1.7**.
-- The **`linode/linode`** provider (`~> 4.0`) — published on the Terraform
-  Registry, so no special setup is needed; `terraform init` fetches it. This
-  branch is authored and tested against provider version **4.0.0**.
+- **Terraform >= 1.11**. CI runs the newest Terraform 1.x.
+- The **`linode/linode`** provider (`~> 4.10`) — published on the Terraform
+  Registry, so no special setup is needed; `terraform init` fetches it. CI
+  tests against the newest 4.x release the constraint admits.
 
 ## Development
 

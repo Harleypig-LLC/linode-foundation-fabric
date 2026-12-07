@@ -36,8 +36,8 @@ modules/linode_<resource>/
 
 **Two interface shapes — chosen by the resource, not for uniformity.** A
 module uses whichever fits how its resource is actually declared and composed;
-mixing the two across the library is deliberate, not drift (see the
-`TODO.md` examination for the full rationale).
+mixing the two across the library is deliberate, not drift. The two bullets
+below say when each one fits.
 
 - **Factory** (`linode_domain`, `linode_domain_record`, `linode_rdns`) — the
   module takes a `map(object({...}))` and `for_each`es the resource internally,
