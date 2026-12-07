@@ -1,0 +1,35 @@
+# Keeps the pins current. Three things it does not reach, bumped by hand:
+# the tflint and trivy images in .pre-commit-config.yaml (local docker_image
+# hooks, which the pre-commit ecosystem does not read), every rev in
+# .pre-commit-config-fix.yaml (it reads .pre-commit-config.yaml only), and
+# TERRAFORM_DOCS_VERSION in ci.yml (installed by URL).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      pre-commit:
+        patterns: ["*"]
+
+  # The linode/linode constraint in every module's provider.tf, plus the root
+  # template; group-by puts one provider bump in one pull request.
+  - package-ecosystem: terraform
+    directories:
+      - /
+      - /modules/*
+    schedule:
+      interval: weekly
+    groups:
+      terraform-providers:
+        group-by: dependency-name
+        patterns: ["*"]
