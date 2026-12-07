@@ -89,3 +89,14 @@ variable "timeouts" {
     error_message = "Timeout values must be in the format of number followed by 's' (seconds), 'm' (minutes), or 'h' (hours)."
   }
 }
+
+variable "source_volume_id" {
+  description = "The ID of a volume to clone. The clone takes region from the source, so region must match it, and size must be at least the source's. Null (the default) creates an empty volume. Setting or changing it to a non-null value replaces the volume."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.source_volume_id == null || var.source_volume_id > 0
+    error_message = "source_volume_id must be a positive integer when specified."
+  }
+}

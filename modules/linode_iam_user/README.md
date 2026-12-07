@@ -9,7 +9,7 @@ already exists on the account.
 
 ```hcl
 module "iam_user" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_iam_user?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_iam_user?ref=v3.1.0"
 
   username = "test-iam-user"
 
@@ -27,15 +27,15 @@ module "iam_user" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -44,13 +44,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_iam_user.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/iam_user) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_username"></a> [username](#input\_username) | The username to work with. | `string` | n/a | yes |
 | <a name="input_account_access"></a> [account\_access](#input\_account\_access) | The user account level access. | `list(string)` | `null` | no |
 | <a name="input_entity_access"></a> [entity\_access](#input\_entity\_access) | The user entity level access. | <pre>list(object({<br/>    id    = number<br/>    roles = list(string)<br/>    type  = string<br/>  }))</pre> | `null` | no |
@@ -58,7 +58,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_account_access"></a> [account\_access](#output\_account\_access) | The user account level access. |
 | <a name="output_entity_access"></a> [entity\_access](#output\_entity\_access) | The user entity level access. |
 | <a name="output_username"></a> [username](#output\_username) | The username of the IAM user. |

@@ -9,7 +9,7 @@ Backend listeners and nodes are declared separately via the
 
 ```hcl
 module "nodebalancer" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer?ref=v3.1.0"
 
   label                = "web-lb"
   region               = "us-east"
@@ -24,15 +24,15 @@ module "nodebalancer" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -41,25 +41,27 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_nodebalancer.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/nodebalancer) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_backend_connectivity"></a> [backend\_connectivity](#input\_backend\_connectivity) | How the NodeBalancer reaches its backends: legacy, ipv6 or vpc. Requires API version v4beta and may not be available to all accounts. Changing it replaces the NodeBalancer. | `string` | `null` | no |
 | <a name="input_client_conn_throttle"></a> [client\_conn\_throttle](#input\_client\_conn\_throttle) | Throttle connections per second (0-20). Set to 0 (zero) to disable throttling. | `number` | `null` | no |
 | <a name="input_client_udp_sess_throttle"></a> [client\_udp\_sess\_throttle](#input\_client\_udp\_sess\_throttle) | Throttle UDP sessions per second (0-20). Set to 0 (zero) to disable throttling. | `number` | `null` | no |
 | <a name="input_firewall_id"></a> [firewall\_id](#input\_firewall\_id) | ID for the firewall you'd like to use with this NodeBalancer. | `number` | `null` | no |
 | <a name="input_label"></a> [label](#input\_label) | The label of the Linode NodeBalancer. | `string` | `null` | no |
 | <a name="input_region"></a> [region](#input\_region) | The region where this NodeBalancer will be deployed. | `string` | `null` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | An array of tags applied to this object. Tags are for organizational purposes only. | `list(string)` | `[]` | no |
+| <a name="input_type"></a> [type](#input\_type) | The NodeBalancer plan type: common, premium or enterprise. Null lets the API choose the default plan. Changing it replaces the NodeBalancer. | `string` | `null` | no |
 | <a name="input_vpcs"></a> [vpcs](#input\_vpcs) | A list of VPCs to be assigned to this NodeBalancer. | <pre>list(object({<br/>    subnet_id  = number<br/>    ipv4_range = optional(string)<br/>    ipv6_range = optional(string)<br/>  }))</pre> | `null` | no |
 
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_created"></a> [created](#output\_created) | When this NodeBalancer was created. |
 | <a name="output_hostname"></a> [hostname](#output\_hostname) | This NodeBalancer's hostname, ending with .nodebalancer.linode.com. |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID of the Linode NodeBalancer. |

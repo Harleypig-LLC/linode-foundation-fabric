@@ -8,7 +8,7 @@ the rest). Grants only take effect for a `restricted` user.
 
 ```hcl
 module "user" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_user?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_user?ref=v3.1.0"
 
   username = "ci-deployer"
   email    = "ci-deployer@example.com"
@@ -21,15 +21,15 @@ module "user" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -38,13 +38,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_user.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/user) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_email"></a> [email](#input\_email) | The email of the user. | `string` | n/a | yes |
 | <a name="input_username"></a> [username](#input\_username) | The username of the user. | `string` | n/a | yes |
 | <a name="input_domain_grant"></a> [domain\_grant](#input\_domain\_grant) | A set of the user's grants to specific Domains. | <pre>list(object({<br/>    id          = number<br/>    permissions = string<br/>  }))</pre> | `[]` | no |
@@ -62,7 +62,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_email"></a> [email](#output\_email) | The email of the user. |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID of this user (the username). |
 | <a name="output_restricted"></a> [restricted](#output\_restricted) | Whether the user must be explicitly granted access to platform actions and entities. |

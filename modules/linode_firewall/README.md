@@ -12,7 +12,7 @@ inbound unless a rule allows it) and `outbound_policy = "ACCEPT"`.
 
 ```hcl
 module "web_firewall" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall?ref=v3.1.0"
 
   label   = "harleypig-com-web"
   linodes = [12345] # the instance(s) to govern
@@ -104,14 +104,14 @@ wants enforced. A caller that sets the lists sees no change.
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
 | <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
@@ -121,13 +121,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_firewall.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/firewall) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_label"></a> [label](#input\_label) | This Firewall's unique label. | `string` | n/a | yes |
 | <a name="input_disabled"></a> [disabled](#input\_disabled) | If true, the Firewall's rules are not enforced. | `bool` | `false` | no |
 | <a name="input_inbound"></a> [inbound](#input\_inbound) | Inbound firewall rules. With the default inbound\_policy of DROP, an empty list blocks all inbound traffic; add one rule per class of traffic to allow. | <pre>list(object({<br/>    label    = string<br/>    action   = string<br/>    protocol = string<br/>    ports    = optional(string)<br/>    ipv4     = optional(list(string))<br/>    ipv6     = optional(list(string))<br/>  }))</pre> | `[]` | no |
@@ -142,7 +142,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_devices"></a> [devices](#output\_devices) | The devices (Linodes, NodeBalancers, Linode Interfaces) governed by the Firewall. |
 | <a name="output_disabled"></a> [disabled](#output\_disabled) | Whether the Firewall's rules are currently not enforced. |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID of this Firewall. |

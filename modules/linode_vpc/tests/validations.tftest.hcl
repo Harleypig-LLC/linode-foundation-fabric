@@ -94,6 +94,45 @@ run "rejects_multiple_ipv6" {
   expect_failures = [var.ipv6]
 }
 
+run "passes_ipv4_and_vpc_type" {
+  command = plan
+
+  variables {
+    ipv4     = [{ range = "10.0.0.0/16" }]
+    vpc_type = "rdma"
+  }
+
+  assert {
+    condition     = linode_vpc.this.ipv4[0].range == "10.0.0.0/16"
+    error_message = "ipv4 should reach the resource"
+  }
+
+  assert {
+    condition     = linode_vpc.this.vpc_type == "rdma"
+    error_message = "vpc_type should reach the resource"
+  }
+}
+
+run "rejects_bad_ipv4_range" {
+  command = plan
+
+  variables {
+    ipv4 = [{ range = "10.0.0.0" }] # no prefix length
+  }
+
+  expect_failures = [var.ipv4]
+}
+
+run "rejects_bad_vpc_type" {
+  command = plan
+
+  variables {
+    vpc_type = "gpu" # not a VPC type
+  }
+
+  expect_failures = [var.vpc_type]
+}
+
 run "example_basic_plans" {
   command = plan
 

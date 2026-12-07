@@ -29,13 +29,13 @@ variable "size" {
 }
 
 variable "authorized_keys" {
-  description = "A list of public SSH keys that will be automatically appended to the root user's ~/.ssh/authorized_keys file when deploying from an Image."
+  description = "A list of public SSH keys that will be automatically appended to the root user's ~/.ssh/authorized_keys file when deploying from an Image. Passed only when image is set, so a swap or raw disk plans without clearing it."
   type        = list(string)
   default     = []
 }
 
 variable "authorized_users" {
-  description = "A list of usernames. If the usernames have associated SSH keys, the keys will be appended to the root user's ~/.ssh/authorized_keys file."
+  description = "A list of usernames. If the usernames have associated SSH keys, the keys will be appended to the root user's ~/.ssh/authorized_keys file. Passed only when image is set, so a swap or raw disk plans without clearing it."
   type        = list(string)
   default     = []
 }
@@ -64,7 +64,7 @@ variable "root_pass" {
 }
 
 variable "stackscript_data" {
-  description = "An object containing responses to any User Defined Fields present in the StackScript being deployed to this Disk."
+  description = "An object containing responses to any User Defined Fields present in the StackScript being deployed to this Disk. Passed only when image is set, so a swap or raw disk plans without clearing it."
   type        = map(any)
   default     = {}
 }

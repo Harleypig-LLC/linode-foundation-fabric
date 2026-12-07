@@ -31,6 +31,7 @@ resource "linode_instance" "instance" {
   watchdog_enabled                   = var.watchdog_enabled
   booted                             = var.booted
   migration_type                     = var.migration_type
+  maintenance_policy                 = var.maintenance_policy
   firewall_id                        = var.firewall_id
   disk_encryption                    = var.disk_encryption
   backup_id                          = var.backup_id

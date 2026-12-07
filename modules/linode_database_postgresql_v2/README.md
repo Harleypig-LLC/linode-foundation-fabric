@@ -9,7 +9,7 @@ PostgreSQL engine tuning parameters.
 
 ```hcl
 module "database_postgresql_v2" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_database_postgresql_v2?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_database_postgresql_v2?ref=v3.1.0"
 
   engine_id = "postgresql/16"
   label     = "app-primary-db"
@@ -24,15 +24,15 @@ module "database_postgresql_v2" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -41,13 +41,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_database_postgresql_v2.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/database_postgresql_v2) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_engine_id"></a> [engine\_id](#input\_engine\_id) | The unique ID of the database engine and version to use. (e.g. postgresql/16) | `string` | n/a | yes |
 | <a name="input_label"></a> [label](#input\_label) | A unique, user-defined string referring to the Managed Database. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | The Region ID for the Managed Database. | `string` | n/a | yes |
@@ -111,7 +111,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_ca_cert"></a> [ca\_cert](#output\_ca\_cert) | The base64-encoded SSL CA certificate for the Managed Database. |
 | <a name="output_created"></a> [created](#output\_created) | When this Managed Database was created. |
 | <a name="output_encrypted"></a> [encrypted](#output\_encrypted) | Whether the Managed Database is encrypted. |

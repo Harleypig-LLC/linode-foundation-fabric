@@ -9,7 +9,7 @@ multi-region replication.
 
 ```hcl
 module "image" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_image?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_image?ref=v3.1.0"
 
   label     = "my-golden-image"
   linode_id = 12345
@@ -24,15 +24,15 @@ module "image" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -41,13 +41,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_image.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/image) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_label"></a> [label](#input\_label) | A short description of the Image. Labels cannot contain special characters. | `string` | n/a | yes |
 | <a name="input_cloud_init"></a> [cloud\_init](#input\_cloud\_init) | Whether this image supports cloud-init. | `bool` | `null` | no |
 | <a name="input_description"></a> [description](#input\_description) | A detailed description of this Image. | `string` | `null` | no |
@@ -64,7 +64,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_capabilities"></a> [capabilities](#output\_capabilities) | The capabilities of this Image. |
 | <a name="output_created"></a> [created](#output\_created) | When this Image was created. |
 | <a name="output_created_by"></a> [created\_by](#output\_created\_by) | The name of the User who created this Image. |

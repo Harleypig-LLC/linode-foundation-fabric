@@ -8,7 +8,7 @@ provisioning.
 
 ```hcl
 module "stackscript" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_stackscript?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_stackscript?ref=v3.1.0"
 
   label       = "example-stackscript"
   description = "Installs and configures example software on first boot."
@@ -27,15 +27,15 @@ module "stackscript" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -44,13 +44,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_stackscript.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/stackscript) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_description"></a> [description](#input\_description) | A description for the StackScript. | `string` | n/a | yes |
 | <a name="input_images"></a> [images](#input\_images) | An array of Image IDs representing the Images that this StackScript is compatible for deploying with. | `set(string)` | n/a | yes |
 | <a name="input_label"></a> [label](#input\_label) | The StackScript's label is for display purposes only. | `string` | n/a | yes |
@@ -61,7 +61,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_created"></a> [created](#output\_created) | The date this StackScript was created. |
 | <a name="output_deployments_active"></a> [deployments\_active](#output\_deployments\_active) | Count of currently active, deployed Linodes created from this StackScript. |
 | <a name="output_deployments_total"></a> [deployments\_total](#output\_deployments\_total) | The total number of times this StackScript has been deployed. |

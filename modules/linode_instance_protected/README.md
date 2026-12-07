@@ -22,7 +22,7 @@ marks it `ForceNew`, and with the base module one `yes` deletes the server.
 
 ```hcl
 module "web" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_protected?ref=v2.3.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_protected?ref=v3.1.0"
 
   label           = "web-1"
   region          = "us-east"
@@ -241,15 +241,15 @@ the provider's `tags` handling, not from this module.
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -258,13 +258,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_instance.instance](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/instance) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_region"></a> [region](#input\_region) | The location where the Linode is deployed. | `string` | n/a | yes |
 | <a name="input_type"></a> [type](#input\_type) | The Linode type defines the pricing, CPU, disk, and RAM specs of the instance. | `string` | n/a | yes |
 | <a name="input_alerts"></a> [alerts](#input\_alerts) | The alerts configuration for the Linode instance. | <pre>object({<br/>    cpu            = optional(number)<br/>    network_in     = optional(number)<br/>    network_out    = optional(number)<br/>    transfer_quota = optional(number)<br/>    io             = optional(number)<br/>  })</pre> | `null` | no |
@@ -277,8 +277,9 @@ No modules.
 | <a name="input_firewall_id"></a> [firewall\_id](#input\_firewall\_id) | The ID of the Firewall to attach to the instance upon creation. | `string` | `null` | no |
 | <a name="input_image"></a> [image](#input\_image) | An Image ID to deploy the Disk from. | `string` | `null` | no |
 | <a name="input_interface_generation"></a> [interface\_generation](#input\_interface\_generation) | The interface model the Linode is created on: linode (Linode Interfaces) or legacy\_config (configuration profile interfaces). Null (the default) omits the argument and the account's interfaces\_for\_new\_linodes setting decides. Changing it forces replacement; see the README. | `string` | `null` | no |
-| <a name="input_ipv4"></a> [ipv4](#input\_ipv4) | Reserved IPv4 addresses to assign to the Linode at creation. Null (the default) or an empty set omits the argument and Linode assigns an address as before. Changing it forces replacement; see the README. | `set(string)` | `null` | no |
+| <a name="input_ipv4"></a> [ipv4](#input\_ipv4) | Reserved IPv4 addresses to assign to the Linode at creation. Null (the default) or an empty set omits the argument and Linode assigns an address as before. Read at creation only: this module ignores later changes (they plan nothing); add addresses to a running Linode with the IP resources. See the README. | `set(string)` | `null` | no |
 | <a name="input_label"></a> [label](#input\_label) | The Linode's label for display purposes. | `string` | `null` | no |
+| <a name="input_maintenance_policy"></a> [maintenance\_policy](#input\_maintenance\_policy) | The Linode's maintenance policy, such as linode/migrate or linode/power\_off\_on. Null (the default) leaves the account's default policy in place. Changed in place. | `string` | `null` | no |
 | <a name="input_metadata"></a> [metadata](#input\_metadata) | The metadata configuration for the Linode instance. | <pre>object({<br/>    user_data = string<br/>  })</pre> | `null` | no |
 | <a name="input_migration_type"></a> [migration\_type](#input\_migration\_type) | The type of migration to use when updating the type or region of a Linode. | `string` | `"cold"` | no |
 | <a name="input_network_helper"></a> [network\_helper](#input\_network\_helper) | Whether Network Helper is enabled for the Linode, set at creation. Applies to Linodes on Linode Interfaces only. Null (the default) omits the argument and the account's network\_helper setting decides. Read at creation only: this module ignores later changes (they plan nothing); change it on a running Linode through its interface settings. See the README. | `bool` | `null` | no |
@@ -298,7 +299,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_has_user_data"></a> [has\_user\_data](#output\_has\_user\_data) | Whether the Linode instance was created with user data (metadata.user\_data). |
 | <a name="output_instance_id"></a> [instance\_id](#output\_instance\_id) | The ID of the Linode instance. |
 | <a name="output_instance_ip_address"></a> [instance\_ip\_address](#output\_instance\_ip\_address) | The public IPv4 address of the Linode instance: an address from its ipv4 set other than private\_ip\_address. Where the Linode holds more than one public IPv4 (a reserved IP, an additional address), this is the lowest in lexicographic order, which is stable across runs but not necessarily the one Linode assigned first; read the reserved address from its own module where that matters. Null if the Linode has no public IPv4. |

@@ -34,6 +34,19 @@ variable "description" {
   }
 }
 
+variable "ipv4" {
+  description = "The IPv4 configuration of this VPC: the range, as an IPv4 CIDR, its subnets are drawn from. Null lets the API assign the default."
+  type = list(object({
+    range = string
+  }))
+  default = null
+
+  validation {
+    condition     = var.ipv4 == null || alltrue([for v in coalesce(var.ipv4, []) : can(cidrnetmask(v.range))])
+    error_message = "Each ipv4 range must be an IPv4 CIDR, e.g. 10.0.0.0/16."
+  }
+}
+
 variable "ipv6" {
   description = "The IPv6 configuration of this VPC."
   type = list(object({
@@ -45,5 +58,16 @@ variable "ipv6" {
   validation {
     condition     = length(var.ipv6) <= 1
     error_message = "At most one ipv6 configuration block may be specified."
+  }
+}
+
+variable "vpc_type" {
+  description = "The type of the VPC: regular or rdma. Null means regular. The rdma type may not be available to all accounts."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.vpc_type == null || contains(["regular", "rdma"], coalesce(var.vpc_type, "regular"))
+    error_message = "vpc_type must be regular or rdma."
   }
 }

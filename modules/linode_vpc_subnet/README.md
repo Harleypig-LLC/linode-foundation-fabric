@@ -8,7 +8,7 @@ own `for_each`; this module wraps exactly one subnet.
 
 ```hcl
 module "vpc_subnet" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_vpc_subnet?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_vpc_subnet?ref=v3.1.0"
 
   vpc_id = 12345
   label  = "app-subnet"
@@ -22,15 +22,15 @@ module "vpc_subnet" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -39,13 +39,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_vpc_subnet.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/vpc_subnet) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_label"></a> [label](#input\_label) | The label of the VPC subnet. | `string` | n/a | yes |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | The id of the parent VPC for this VPC Subnet. | `number` | n/a | yes |
 | <a name="input_ipv4"></a> [ipv4](#input\_ipv4) | The IPv4 range of this subnet in CIDR format. | `string` | `null` | no |
@@ -54,7 +54,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_created"></a> [created](#output\_created) | The date and time when the VPC Subnet was created. |
 | <a name="output_databases"></a> [databases](#output\_databases) | A list of databases currently assigned to this VPC Subnet. |
 | <a name="output_id"></a> [id](#output\_id) | The id of the VPC Subnet. |

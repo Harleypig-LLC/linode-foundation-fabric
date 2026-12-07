@@ -6,6 +6,7 @@ resource "linode_monitor_alert_definition" "this" {
 
   description = var.description
   entity_ids  = var.entity_ids
+  group_by    = var.group_by
   regions     = var.regions
   scope       = var.scope
   status      = var.status

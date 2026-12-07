@@ -124,6 +124,63 @@ run "rejects_bad_taint_effect" {
   expect_failures = [var.taints]
 }
 
+run "passes_isolation_and_networking" {
+  command = plan
+
+  variables {
+    isolation_public_ipv4 = false
+    isolation_public_ipv6 = true
+    networking = {
+      interfaces = [
+        { type = "vpc", vpc_id = 10, subnet_id = 20 },
+        { type = "rdma_vpc", vpc_id = 11, subnet_id = 21 },
+      ]
+    }
+  }
+
+  assert {
+    condition     = linode_lke_node_pool.this.isolation_public_ipv4 == false
+    error_message = "isolation_public_ipv4 should reach the resource"
+  }
+
+  assert {
+    condition     = linode_lke_node_pool.this.isolation_public_ipv6 == true
+    error_message = "isolation_public_ipv6 should reach the resource"
+  }
+
+  assert {
+    condition     = linode_lke_node_pool.this.networking.interfaces[1].type == "rdma_vpc"
+    error_message = "networking should reach the resource"
+  }
+}
+
+run "rejects_networking_first_not_vpc" {
+  command = plan
+
+  variables {
+    networking = {
+      interfaces = [{ type = "rdma_vpc", vpc_id = 10, subnet_id = 20 }]
+    }
+  }
+
+  expect_failures = [var.networking]
+}
+
+run "rejects_networking_bad_interface" {
+  command = plan
+
+  variables {
+    networking = {
+      interfaces = [
+        { type = "vpc", vpc_id = 10, subnet_id = 20 },
+        { type = "vlan", vpc_id = 11, subnet_id = 0 },
+      ]
+    }
+  }
+
+  expect_failures = [var.networking]
+}
+
 run "example_basic_plans" {
   command = plan
 

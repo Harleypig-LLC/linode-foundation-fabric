@@ -9,7 +9,7 @@ scoped to specific buckets, or omit them for an unrestricted key.
 
 ```hcl
 module "object_storage_key" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_object_storage_key?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_object_storage_key?ref=v3.1.0"
 
   label = "my-app-storage-key"
 
@@ -27,15 +27,15 @@ module "object_storage_key" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -44,13 +44,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_object_storage_key.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/object_storage_key) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_label"></a> [label](#input\_label) | The label given to this key. For display purposes only. | `string` | n/a | yes |
 | <a name="input_bucket_access"></a> [bucket\_access](#input\_bucket\_access) | A list of permissions to grant this limited access key. Providing any bucket\_access entries produces a limited access key scoped to those buckets. | <pre>list(object({<br/>    bucket_name = string<br/>    permissions = string<br/>    region      = optional(string)<br/>  }))</pre> | `[]` | no |
 | <a name="input_regions"></a> [regions](#input\_regions) | A set of regions where the key will grant access to create buckets. | `set(string)` | `null` | no |
@@ -58,7 +58,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_access_key"></a> [access\_key](#output\_access\_key) | This keypair's access key. This is not secret. |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID of this Object Storage key. |
 | <a name="output_limited"></a> [limited](#output\_limited) | Whether or not this key is a limited access key. |

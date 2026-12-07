@@ -8,7 +8,7 @@ public/VPC interfaces. It wraps a single `linode_firewall_settings` resource.
 
 ```hcl
 module "firewall_settings" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_settings?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_settings?ref=v3.1.0"
 
   default_firewall_ids = {
     linode           = 12345
@@ -25,15 +25,15 @@ module "firewall_settings" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -42,19 +42,19 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_firewall_settings.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/firewall_settings) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_default_firewall_ids"></a> [default\_firewall\_ids](#input\_default\_firewall\_ids) | The default firewall ID for a linode, nodebalancer, public\_interface, or vpc\_interface. Any field left unset is left to the account's computed default. | <pre>object({<br/>    linode           = optional(number)<br/>    nodebalancer     = optional(number)<br/>    public_interface = optional(number)<br/>    vpc_interface    = optional(number)<br/>  })</pre> | `null` | no |
 
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_default_firewall_ids"></a> [default\_firewall\_ids](#output\_default\_firewall\_ids) | The resolved default firewall IDs for the linode, nodebalancer, public\_interface, and vpc\_interface. |
 | <a name="output_id"></a> [id](#output\_id) | A unique identifier for this resource (UUID v7). |
 | <a name="output_linode_default_firewall_id"></a> [linode\_default\_firewall\_id](#output\_linode\_default\_firewall\_id) | The Linode's default firewall. |

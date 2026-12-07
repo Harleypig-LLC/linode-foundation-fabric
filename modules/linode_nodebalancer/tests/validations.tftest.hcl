@@ -114,6 +114,45 @@ run "rejects_bad_subnet_id" {
   expect_failures = [var.vpcs]
 }
 
+run "passes_type_and_backend_connectivity" {
+  command = plan
+
+  variables {
+    type                 = "premium"
+    backend_connectivity = "vpc"
+  }
+
+  assert {
+    condition     = linode_nodebalancer.this.type == "premium"
+    error_message = "type should reach the resource"
+  }
+
+  assert {
+    condition     = linode_nodebalancer.this.backend_connectivity == "vpc"
+    error_message = "backend_connectivity should reach the resource"
+  }
+}
+
+run "rejects_bad_type" {
+  command = plan
+
+  variables {
+    type = "basic" # not a NodeBalancer plan type
+  }
+
+  expect_failures = [var.type]
+}
+
+run "rejects_bad_backend_connectivity" {
+  command = plan
+
+  variables {
+    backend_connectivity = "undefined" # returned by the API, never settable
+  }
+
+  expect_failures = [var.backend_connectivity]
+}
+
 run "example_basic_plans" {
   command = plan
 

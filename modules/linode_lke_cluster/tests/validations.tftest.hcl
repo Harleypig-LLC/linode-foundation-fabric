@@ -206,6 +206,48 @@ run "rejects_bad_timeout_format" {
   expect_failures = [var.timeouts]
 }
 
+run "passes_networking" {
+  command = plan
+
+  variables {
+    networking = {
+      routing_mode      = "vxlan"
+      cluster_cidr_ipv4 = "10.64.0.0/16"
+      max_pods          = 110
+    }
+  }
+
+  assert {
+    condition     = linode_lke_cluster.this.networking[0].routing_mode == "vxlan"
+    error_message = "networking.routing_mode should reach the resource"
+  }
+
+  assert {
+    condition     = linode_lke_cluster.this.networking[0].cluster_cidr_ipv4 == "10.64.0.0/16"
+    error_message = "networking.cluster_cidr_ipv4 should reach the resource"
+  }
+}
+
+run "rejects_bad_routing_mode" {
+  command = plan
+
+  variables {
+    networking = { routing_mode = "bgp" } # not native or vxlan
+  }
+
+  expect_failures = [var.networking]
+}
+
+run "rejects_bad_cluster_cidr" {
+  command = plan
+
+  variables {
+    networking = { routing_mode = "vxlan", cluster_cidr_ipv4 = "10.64.0.0" }
+  }
+
+  expect_failures = [var.networking]
+}
+
 run "example_basic_plans" {
   command = plan
 

@@ -9,6 +9,10 @@ resource "linode_lke_node_pool" "this" {
   k8s_version     = var.k8s_version
   update_strategy = var.update_strategy
 
+  isolation_public_ipv4 = var.isolation_public_ipv4
+  isolation_public_ipv6 = var.isolation_public_ipv6
+  networking            = var.networking
+
   labels = var.labels
   tags   = var.tags
 

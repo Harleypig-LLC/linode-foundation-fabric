@@ -6,4 +6,5 @@ resource "linode_interface" "this" {
   public        = var.public
   vlan          = var.vlan
   vpc           = var.vpc
+  rdma_vpc      = var.rdma_vpc
 }
