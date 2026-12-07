@@ -37,7 +37,9 @@ module "instance" {
   type                 = "g6-standard-1"
   interface_generation = "linode"
   network_helper       = false
-  booted               = false # the config profile below boots it
+  # The config profile below boots it. Null leaves the power state alone;
+  # false would power the Linode off again on the next apply.
+  booted = null
 }
 
 module "public_interface" {

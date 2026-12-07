@@ -129,6 +129,19 @@ run "rejects_negative_evaluation_period" {
   expect_failures = [var.trigger_conditions]
 }
 
+run "passes_group_by" {
+  command = plan
+
+  variables {
+    group_by = ["entity_id"]
+  }
+
+  assert {
+    condition     = contains(linode_monitor_alert_definition.this.group_by, "entity_id")
+    error_message = "group_by should reach the resource"
+  }
+}
+
 run "example_basic_plans" {
   command = plan
 

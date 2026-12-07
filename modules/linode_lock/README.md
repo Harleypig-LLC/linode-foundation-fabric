@@ -19,7 +19,7 @@ provider "linode" {
 }
 
 module "lock" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_lock?ref=v2.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_lock?ref=v3.1.0"
 
   entity_id   = linode_volume.data.id
   entity_type = "volume"
@@ -33,15 +33,15 @@ module "lock" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -50,13 +50,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_lock.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/lock) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_entity_id"></a> [entity\_id](#input\_entity\_id) | The ID of the entity to lock (a Linode, NodeBalancer, Block Storage volume, LKE cluster, or LKE node pool). | `number` | n/a | yes |
 | <a name="input_entity_type"></a> [entity\_type](#input\_entity\_type) | The type of the entity to lock. Note: a Linode that is part of an LKE cluster cannot be locked. | `string` | n/a | yes |
 | <a name="input_lock_type"></a> [lock\_type](#input\_lock\_type) | The type of lock to apply. `cannot_delete` prevents deletion, rebuild, and account transfer; `cannot_delete_with_subresources` additionally protects subresources (disks, configs, interfaces, IP addresses) but does NOT apply to an lkecluster or lkenodepool. Only one lock can exist per resource at a time. | `string` | n/a | yes |
@@ -64,7 +64,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_entity_id"></a> [entity\_id](#output\_entity\_id) | The ID of the locked entity. |
 | <a name="output_entity_label"></a> [entity\_label](#output\_entity\_label) | The label of the locked entity. |
 | <a name="output_entity_type"></a> [entity\_type](#output\_entity\_type) | The type of the locked entity. |

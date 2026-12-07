@@ -24,14 +24,14 @@ module "interface" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
 | <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
@@ -41,26 +41,27 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_interface.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/interface) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_linode_id"></a> [linode\_id](#input\_linode\_id) | The ID of the Linode to assign this interface to. | `number` | n/a | yes |
 | <a name="input_default_route"></a> [default\_route](#input\_default\_route) | Indicates if the interface serves as the default route when multiple interfaces are eligible for this role. | <pre>object({<br/>    ipv4 = optional(bool)<br/>    ipv6 = optional(bool)<br/>  })</pre> | `null` | no |
-| <a name="input_firewall_id"></a> [firewall\_id](#input\_firewall\_id) | ID of an enabled firewall to secure a VPC or public interface, attached when the interface is created. Required for a public or VPC interface; not allowed for VLAN interfaces. | `number` | `null` | no |
+| <a name="input_firewall_id"></a> [firewall\_id](#input\_firewall\_id) | ID of an enabled firewall to secure a VPC or public interface, attached when the interface is created, or -1 to attach no firewall at all. Required for a public or VPC interface; not allowed for VLAN interfaces. | `number` | `null` | no |
 | <a name="input_public"></a> [public](#input\_public) | Linode public interface. Mutually exclusive with vlan and vpc. Pass an empty object ({}) for a public interface with auto-assigned addresses. | <pre>object({<br/>    ipv4 = optional(object({<br/>      addresses = optional(list(object({<br/>        address = optional(string)<br/>        primary = optional(bool)<br/>      })))<br/>    }))<br/>    ipv6 = optional(object({<br/>      ranges = optional(list(object({<br/>        range = string<br/>      })))<br/>    }))<br/>  })</pre> | `null` | no |
+| <a name="input_rdma_vpc"></a> [rdma\_vpc](#input\_rdma\_vpc) | Linode RDMA VPC interface. The API creates and deletes these only as part of a GPUDirect RDMA Linode, so this resource can update one but not create it. ipv4.addresses holds exactly one entry when set; its address may be auto. | <pre>object({<br/>    subnet_id = number<br/>    ipv4 = optional(object({<br/>      addresses = optional(list(object({<br/>        address = optional(string)<br/>        primary = optional(bool)<br/>      })))<br/>    }))<br/>  })</pre> | `null` | no |
 | <a name="input_vlan"></a> [vlan](#input\_vlan) | Linode VLAN interface. Mutually exclusive with public and vpc. | <pre>object({<br/>    vlan_label   = string<br/>    ipam_address = optional(string)<br/>  })</pre> | `null` | no |
 | <a name="input_vpc"></a> [vpc](#input\_vpc) | Linode VPC interface. Mutually exclusive with public and vlan. | <pre>object({<br/>    subnet_id = number<br/>    ipv4 = optional(object({<br/>      addresses = optional(list(object({<br/>        address         = optional(string)<br/>        nat_1_1_address = optional(string)<br/>        primary         = optional(bool)<br/>      })))<br/>      ranges = optional(list(object({<br/>        range = string<br/>      })))<br/>    }))<br/>    ipv6 = optional(object({<br/>      is_public = optional(bool)<br/>      ranges = optional(list(object({<br/>        range = optional(string)<br/>      })))<br/>      slaac = optional(list(object({<br/>        range = optional(string)<br/>      })))<br/>    }))<br/>  })</pre> | `null` | no |
 
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_default_route"></a> [default\_route](#output\_default\_route) | Whether the interface serves as the IPv4 and/or IPv6 default route. |
-| <a name="output_firewall_id"></a> [firewall\_id](#output\_firewall\_id) | ID of the firewall the interface was created with (null for a VLAN interface). |
+| <a name="output_firewall_id"></a> [firewall\_id](#output\_firewall\_id) | ID of the firewall the interface was created with (-1 for none, null for a VLAN interface). |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID for this interface. |
 | <a name="output_linode_id"></a> [linode\_id](#output\_linode\_id) | The ID of the Linode this interface is assigned to. |
 | <a name="output_public"></a> [public](#output\_public) | The resolved public interface configuration, including assigned addresses. |
@@ -71,18 +72,21 @@ No modules.
 
 ## Notes
 
-- `public`, `vlan`, and `vpc` are mutually exclusive — set exactly one. The
-  Linode API rejects an interface that specifies more than one kind.
+- `public`, `vlan`, `vpc` and `rdma_vpc` are mutually exclusive — set
+  exactly one. The Linode API rejects an interface that specifies more than
+  one kind. An `rdma_vpc` interface is created only as part of a GPUDirect
+  RDMA Linode, so this module can manage one it adopts but cannot create one.
 - A `public` or `vpc` interface must be created with a `firewall_id`; the
   module refuses one without. Unset, the Linode API falls back to the
   account's default firewall for that interface type, and refuses the create
-  when there is none. The API's `-1` opt-out is refused too. `firewall_id` is
-  refused on a `vlan` interface.
+  when there is none. Pass `firewall_id = -1`, the API's explicit opt-out, to
+  create the interface with no firewall at all. `firewall_id` is refused on a
+  `vlan` interface.
 - **This module does not use the account default firewall.** A default set
   with [`linode_firewall_settings`](../linode_firewall_settings) still
   applies to interfaces created some other way, but an interface built here
-  always names its firewall, so its protection is visible in the
-  configuration that creates it.
+  always names its firewall, or names `-1` for none, so its protection is
+  visible in the configuration that creates it.
 - The provider replaces the interface when `firewall_id` changes, so moving a
   public interface to a different firewall recreates it. Changing the
   firewall's rules, policies or label does not change its ID.

@@ -9,9 +9,7 @@ variables {
   linode_id = 123
   label     = "boot"
   size      = 1024
-  # image is required for a valid plan: the provider ties authorized_users and
-  # stackscript_data (always passed by the module) to image via RequiredWith.
-  image = "linode/ubuntu22.04"
+  image     = "linode/ubuntu22.04"
 }
 
 run "valid_disk_plans" {
@@ -20,6 +18,35 @@ run "valid_disk_plans" {
   assert {
     condition     = linode_instance_disk.this.size == 1024
     error_message = "planned disk size should match the input"
+  }
+}
+
+# The provider ties authorized_keys, authorized_users and stackscript_data to
+# image (AlsoRequires), so a swap or raw disk plans only while the module
+# leaves all three null.
+run "imageless_swap_disk_plans" {
+  command = plan
+
+  variables {
+    image      = null
+    label      = "swap"
+    filesystem = "swap"
+  }
+
+  assert {
+    condition     = linode_instance_disk.this.authorized_keys == null && linode_instance_disk.this.authorized_users == null && linode_instance_disk.this.stackscript_data == null
+    error_message = "an image-less disk should pass no image-bound arguments"
+  }
+}
+
+# Each of the three is RequiresReplace, and a disk created under the old
+# behaviour holds [] and {} in state; sending null there would replace it.
+run "image_disk_keeps_empty_defaults" {
+  command = plan
+
+  assert {
+    condition     = try(length(linode_instance_disk.this.authorized_keys) == 0 && length(linode_instance_disk.this.authorized_users) == 0 && length(nonsensitive(linode_instance_disk.this.stackscript_data)) == 0, false)
+    error_message = "an image disk should still send the empty defaults its state holds"
   }
 }
 

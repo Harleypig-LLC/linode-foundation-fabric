@@ -137,6 +137,29 @@ run "rejects_bad_timeout_format" {
   expect_failures = [var.timeouts]
 }
 
+run "source_volume_id_reaches_the_resource" {
+  command = plan
+
+  variables {
+    source_volume_id = 4242
+  }
+
+  assert {
+    condition     = linode_volume.this.source_volume_id == 4242
+    error_message = "source_volume_id should reach the resource"
+  }
+}
+
+run "rejects_nonpositive_source_volume_id" {
+  command = plan
+
+  variables {
+    source_volume_id = 0 # not a volume ID
+  }
+
+  expect_failures = [var.source_volume_id]
+}
+
 run "example_basic_plans" {
   command = plan
 

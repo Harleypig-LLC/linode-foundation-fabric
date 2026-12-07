@@ -9,21 +9,21 @@ variable "linode_id" {
 }
 
 variable "firewall_id" {
-  description = "ID of an enabled firewall to secure a VPC or public interface, attached when the interface is created. Required for a public or VPC interface; not allowed for VLAN interfaces."
+  description = "ID of an enabled firewall to secure a VPC or public interface, attached when the interface is created, or -1 to attach no firewall at all. Required for a public or VPC interface; not allowed for VLAN interfaces."
   type        = number
   default     = null
 
   validation {
-    condition     = var.firewall_id == null || var.firewall_id > 0
-    error_message = "firewall_id must be a positive integer when specified."
+    condition     = var.firewall_id == null || var.firewall_id > 0 || var.firewall_id == -1
+    error_message = "firewall_id must be a positive firewall ID, or -1 for no firewall, when specified."
   }
 
   # Unset, the API falls back to the account's default firewall for the
   # interface type (linode_firewall_settings), and refuses the create when
   # there is none. Either way the interface's firewall is not this
   # configuration's to see, so it is required here, and the account default
-  # is deliberately not used. The API's -1 opt-out is refused by the check
-  # above.
+  # is deliberately not used. -1 is the API's explicit "no firewall", which
+  # this configuration can see, so it satisfies the requirement.
   validation {
     condition     = var.firewall_id != null || (var.public == null && var.vpc == null)
     error_message = "A public or VPC interface must be created with a firewall_id."
@@ -110,5 +110,29 @@ variable "vpc" {
   validation {
     condition     = var.vpc == null || var.vpc.subnet_id > 0
     error_message = "vpc.subnet_id must be a positive integer."
+  }
+}
+
+variable "rdma_vpc" {
+  description = "Linode RDMA VPC interface. The API creates and deletes these only as part of a GPUDirect RDMA Linode, so this resource can update one but not create it. ipv4.addresses holds exactly one entry when set; its address may be auto."
+  type = object({
+    subnet_id = number
+    ipv4 = optional(object({
+      addresses = optional(list(object({
+        address = optional(string)
+        primary = optional(bool)
+      })))
+    }))
+  })
+  default = null
+
+  validation {
+    condition     = var.rdma_vpc == null || try(var.rdma_vpc.subnet_id > 0, false)
+    error_message = "rdma_vpc.subnet_id must be a positive integer."
+  }
+
+  validation {
+    condition     = var.rdma_vpc == null || try(length(var.rdma_vpc.ipv4.addresses) == 1, true)
+    error_message = "rdma_vpc.ipv4.addresses must hold exactly one entry when set."
   }
 }

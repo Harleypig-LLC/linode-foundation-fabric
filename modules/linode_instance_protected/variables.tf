@@ -58,7 +58,7 @@ variable "shared_ipv4" {
 }
 
 variable "ipv4" {
-  description = "Reserved IPv4 addresses to assign to the Linode at creation. Null (the default) or an empty set omits the argument and Linode assigns an address as before. Changing it forces replacement; see the README."
+  description = "Reserved IPv4 addresses to assign to the Linode at creation. Null (the default) or an empty set omits the argument and Linode assigns an address as before. Read at creation only: this module ignores later changes (they plan nothing); add addresses to a running Linode with the IP resources. See the README."
   type        = set(string)
   default     = null
 
@@ -126,6 +126,12 @@ variable "migration_type" {
     condition     = var.migration_type == null || contains(["warm", "cold"], var.migration_type)
     error_message = "migration_type must be warm or cold."
   }
+}
+
+variable "maintenance_policy" {
+  description = "The Linode's maintenance policy, such as linode/migrate or linode/power_off_on. Null (the default) leaves the account's default policy in place. Changed in place."
+  type        = string
+  default     = null
 }
 
 variable "firewall_id" {

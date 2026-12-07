@@ -34,6 +34,18 @@ resource "linode_lke_cluster" "this" {
     }
   }
 
+  dynamic "networking" {
+    for_each = var.networking != null ? [var.networking] : []
+    content {
+      routing_mode                       = networking.value.routing_mode
+      cluster_cidr_ipv4                  = networking.value.cluster_cidr_ipv4
+      max_pods                           = networking.value.max_pods
+      node_cidr_mask_size_ipv4           = networking.value.node_cidr_mask_size_ipv4
+      nodebalancer_backend_prefix_length = networking.value.nodebalancer_backend_prefix_length
+      service_cluster_ip_range_ipv4      = networking.value.service_cluster_ip_range_ipv4
+    }
+  }
+
   dynamic "pool" {
     for_each = var.pool
     content {

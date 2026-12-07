@@ -11,7 +11,7 @@ points at, or that an instance is created on.
 
 ```hcl
 module "reserved_ip" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip_protected?ref=v2.2.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip_protected?ref=v3.1.0"
 
   region = "us-east"
   tags   = ["prod", "web"]
@@ -61,15 +61,15 @@ module fails with `Error: Instance cannot be destroyed`. Changing `region`
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -78,20 +78,20 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_reserved_ip.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/reserved_ip) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_region"></a> [region](#input\_region) | The region in which to reserve the IP address. | `string` | n/a | yes |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags applied to this reserved IP address. | `list(string)` | `[]` | no |
 
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_address"></a> [address](#output\_address) | The reserved IPv4 address. |
 | <a name="output_assigned_entity"></a> [assigned\_entity](#output\_assigned\_entity) | The entity this reserved IP address is currently assigned to, if any. |
 | <a name="output_gateway"></a> [gateway](#output\_gateway) | The default gateway for this address. |

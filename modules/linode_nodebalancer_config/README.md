@@ -10,7 +10,7 @@ NodeBalancer itself is managed separately; supply its ID via
 
 ```hcl
 module "nodebalancer_config" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer_config?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer_config?ref=v3.1.0"
 
   nodebalancer_id = 12345
 
@@ -32,15 +32,15 @@ module "nodebalancer_config" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -49,13 +49,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_nodebalancer_config.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/nodebalancer_config) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_nodebalancer_id"></a> [nodebalancer\_id](#input\_nodebalancer\_id) | The ID of the NodeBalancer to access. | `number` | n/a | yes |
 | <a name="input_algorithm"></a> [algorithm](#input\_algorithm) | What algorithm this NodeBalancer should use for routing traffic to backends: roundrobin, leastconn, source. | `string` | `null` | no |
 | <a name="input_check"></a> [check](#input\_check) | The type of check to perform against backends to ensure they are serving requests. This is used to determine if backends are up or down. If none no check is performed. connection requires only a connection to the backend to succeed. http and http\_body rely on the backend serving HTTP, and that the response returned matches what is expected. | `string` | `null` | no |
@@ -77,7 +77,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_id"></a> [id](#output\_id) | The ID of the Linode NodeBalancer Config. |
 | <a name="output_node_status"></a> [node\_status](#output\_node\_status) | A structure containing information about the health of the backends for this port, updated periodically as checks are performed. |
 | <a name="output_nodebalancer_id"></a> [nodebalancer\_id](#output\_nodebalancer\_id) | The ID of the NodeBalancer this Config belongs to. |

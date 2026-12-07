@@ -21,6 +21,9 @@ Per module: a valid `command = plan` run (asserting the resource plans and key
 inputs pass through), plus an `expect_failures` run for **each** input
 `validation` block — so every validator has a failing-input regression case.
 
+Per composed example under `examples/`: a `command = plan` run of the whole
+composition, so the modules keep fitting together.
+
 ## Running
 
 ```sh
@@ -28,8 +31,8 @@ inputs pass through), plus an `expect_failures` run for **each** input
 terraform -chdir=modules/linode_volume init
 terraform -chdir=modules/linode_volume test
 
-# All modules:
-for m in modules/*/; do
+# All modules and composed examples (as CI runs them):
+for m in modules/*/ examples/*/; do
   terraform -chdir="$m" init -input=false
   terraform -chdir="$m" test || exit 1
 done
@@ -44,5 +47,5 @@ done
 ## Coverage policy
 
 Cover the valid path **and** a failing case per validation; add a regression
-test with each bug fix (`testing.md`). Modules still missing validations are
-tracked in `TODO.md`.
+test with each bug fix (`testing.md`). A module found missing a validation is
+tracked as a GitHub issue on this repository.

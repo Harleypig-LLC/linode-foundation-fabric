@@ -9,7 +9,7 @@ so a Linode account should have at most one instance of this resource.
 
 ```hcl
 module "account_settings" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_account_settings?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_account_settings?ref=v3.1.0"
 
   backups_enabled            = true
   network_helper             = true
@@ -24,15 +24,15 @@ module "account_settings" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -41,13 +41,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_account_settings.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/account_settings) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_backups_enabled"></a> [backups\_enabled](#input\_backups\_enabled) | Account-wide backups default. | `bool` | `null` | no |
 | <a name="input_interfaces_for_new_linodes"></a> [interfaces\_for\_new\_linodes](#input\_interfaces\_for\_new\_linodes) | Type of interfaces for new Linode instances. | `string` | `null` | no |
 | <a name="input_maintenance_policy"></a> [maintenance\_policy](#input\_maintenance\_policy) | The default Maintenance Policy for this account. If not provided, the default policy (linode/migrate) will be applied. | `string` | `null` | no |
@@ -56,7 +56,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_backups_enabled"></a> [backups\_enabled](#output\_backups\_enabled) | Account-wide backups default. |
 | <a name="output_id"></a> [id](#output\_id) | The email of the current account. |
 | <a name="output_interfaces_for_new_linodes"></a> [interfaces\_for\_new\_linodes](#output\_interfaces\_for\_new\_linodes) | Type of interfaces for new Linode instances. |

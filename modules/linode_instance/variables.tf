@@ -128,6 +128,12 @@ variable "migration_type" {
   }
 }
 
+variable "maintenance_policy" {
+  description = "The Linode's maintenance policy, such as linode/migrate or linode/power_off_on. Null (the default) leaves the account's default policy in place. Changed in place."
+  type        = string
+  default     = null
+}
+
 variable "firewall_id" {
   description = "The ID of the Firewall to attach to the instance upon creation."
   type        = string

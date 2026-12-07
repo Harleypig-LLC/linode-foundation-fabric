@@ -8,7 +8,7 @@ held at the account or region level.
 
 ```hcl
 module "networking_ip" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_networking_ip?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_networking_ip?ref=v3.1.0"
 
   linode_id = 12345
   public    = true
@@ -22,15 +22,15 @@ module "networking_ip" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -39,13 +39,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_networking_ip.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/networking_ip) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_linode_id"></a> [linode\_id](#input\_linode\_id) | The ID of the Linode to allocate an IPv4 address for. Required when reserved is false or not set. | `number` | `null` | no |
 | <a name="input_public"></a> [public](#input\_public) | Whether the IPv4 address is public or private. | `bool` | `null` | no |
 | <a name="input_region"></a> [region](#input\_region) | The region for the reserved IPv4 address. Required when reserved is true and linode\_id is not set. | `string` | `null` | no |
@@ -55,7 +55,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_address"></a> [address](#output\_address) | The allocated IPv4 address. |
 | <a name="output_gateway"></a> [gateway](#output\_gateway) | The default gateway for this address. |
 | <a name="output_id"></a> [id](#output\_id) | The ID of the IPv4 address. |

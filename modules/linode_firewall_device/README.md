@@ -10,7 +10,7 @@ elsewhere and referenced here by ID.
 
 ```hcl
 module "firewall_device" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_device?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_device?ref=v3.1.0"
 
   firewall_id = 123456
   entity_id   = 654321
@@ -25,7 +25,7 @@ instead, with the interface's ID:
 
 ```hcl
 module "firewall_device" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_device?ref=v2.4.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_device?ref=v3.1.0"
 
   firewall_id = module.web_firewall.id
   entity_id   = module.public_interface.id
@@ -43,15 +43,15 @@ and never for legacy configuration profile interfaces. `entity_type` is
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -60,13 +60,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_firewall_device.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/firewall_device) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_entity_id"></a> [entity\_id](#input\_entity\_id) | The ID of the entity to create a Firewall device for. | `number` | n/a | yes |
 | <a name="input_firewall_id"></a> [firewall\_id](#input\_firewall\_id) | The ID of the Firewall to access. | `number` | n/a | yes |
 | <a name="input_entity_type"></a> [entity\_type](#input\_entity\_type) | The type of the entity to create a Firewall device for: linode, nodebalancer, or linode\_interface. Null (the default) lets the provider default it to linode. A Linode on Linode Interfaces takes linode\_interface, with entity\_id the interface's ID; the API refuses linode for it. | `string` | `null` | no |
@@ -74,7 +74,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_created"></a> [created](#output\_created) | When this Firewall Device was created. |
 | <a name="output_entity_type"></a> [entity\_type](#output\_entity\_type) | The type of the entity the Firewall device was created for. |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID that represents the firewall device in the Terraform state. |

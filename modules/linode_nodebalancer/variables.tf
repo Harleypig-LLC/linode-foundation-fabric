@@ -25,6 +25,17 @@ variable "region" {
   }
 }
 
+variable "type" {
+  description = "The NodeBalancer plan type: common, premium or enterprise. Null lets the API choose the default plan. Changing it replaces the NodeBalancer."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.type == null || contains(["common", "premium", "enterprise"], coalesce(var.type, "common"))
+    error_message = "type must be one of common, premium or enterprise."
+  }
+}
+
 variable "client_conn_throttle" {
   description = "Throttle connections per second (0-20). Set to 0 (zero) to disable throttling."
   type        = number
@@ -73,6 +84,17 @@ variable "tags" {
       for tag in var.tags : can(regex("^[a-zA-Z0-9:_-]+$", tag)) && length(tag) >= 3 && length(tag) <= 50
     ])
     error_message = "Each tag must be 3-50 characters long and contain only alphanumeric characters, colons, hyphens, and underscores."
+  }
+}
+
+variable "backend_connectivity" {
+  description = "How the NodeBalancer reaches its backends: legacy, ipv6 or vpc. Requires API version v4beta and may not be available to all accounts. Changing it replaces the NodeBalancer."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.backend_connectivity == null || contains(["legacy", "ipv6", "vpc"], coalesce(var.backend_connectivity, "legacy"))
+    error_message = "backend_connectivity must be one of legacy, ipv6 or vpc."
   }
 }
 

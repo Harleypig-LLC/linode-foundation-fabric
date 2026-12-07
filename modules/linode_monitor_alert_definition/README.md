@@ -9,7 +9,7 @@ met.
 
 ```hcl
 module "monitor_alert_definition" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_monitor_alert_definition?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_monitor_alert_definition?ref=v3.1.0"
 
   label        = "high-cpu-usage"
   service_type = "linode"
@@ -42,15 +42,15 @@ module "monitor_alert_definition" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -59,13 +59,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_monitor_alert_definition.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/monitor_alert_definition) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_channel_ids"></a> [channel\_ids](#input\_channel\_ids) | The identifiers for the alert channels to use for the alert. | `list(number)` | n/a | yes |
 | <a name="input_label"></a> [label](#input\_label) | The name of the alert definition. | `string` | n/a | yes |
 | <a name="input_rule_criteria"></a> [rule\_criteria](#input\_rule\_criteria) | Details for the rules required to trigger the alert. | <pre>object({<br/>    rules = list(object({<br/>      aggregate_function = optional(string)<br/>      metric             = optional(string)<br/>      operator           = optional(string)<br/>      threshold          = optional(number)<br/>      dimension_filters = optional(list(object({<br/>        dimension_label = optional(string)<br/>        operator        = optional(string)<br/>        value           = optional(string)<br/>      })))<br/>    }))<br/>  })</pre> | n/a | yes |
@@ -74,6 +74,7 @@ No modules.
 | <a name="input_trigger_conditions"></a> [trigger\_conditions](#input\_trigger\_conditions) | The conditions that need to be met to send a notification for the alert. | <pre>object({<br/>    criteria_condition        = optional(string)<br/>    evaluation_period_seconds = optional(number)<br/>    polling_interval_seconds  = optional(number)<br/>    trigger_occurrences       = optional(number)<br/>  })</pre> | n/a | yes |
 | <a name="input_description"></a> [description](#input\_description) | An additional description for the alert definition. | `string` | `null` | no |
 | <a name="input_entity_ids"></a> [entity\_ids](#input\_entity\_ids) | The id for each individual entity from a service\_type. | `list(string)` | `null` | no |
+| <a name="input_group_by"></a> [group\_by](#input\_group\_by) | The dimension fields alert events are grouped by, such as entity\_id. Null leaves the grouping to the API. | `set(string)` | `null` | no |
 | <a name="input_regions"></a> [regions](#input\_regions) | The regions the alert definition applies to. Only used for region-scoped alerts. | `list(string)` | `null` | no |
 | <a name="input_scope"></a> [scope](#input\_scope) | The scope of the alert definition. Allowed values: account, entity, region. Defaults to entity. | `string` | `null` | no |
 | <a name="input_status"></a> [status](#input\_status) | The current status of the alert. | `string` | `null` | no |
@@ -82,7 +83,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_alert_channels"></a> [alert\_channels](#output\_alert\_channels) | The alert channels set up for use with this alert. |
 | <a name="output_class"></a> [class](#output\_class) | The plan type for the Managed Database cluster (only for dbaas system alerts; null otherwise). |
 | <a name="output_created"></a> [created](#output\_created) | When this Alert Definition was created. |

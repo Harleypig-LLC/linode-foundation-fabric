@@ -8,7 +8,7 @@ region (for example, spreading them across hosts via an anti-affinity policy).
 
 ```hcl
 module "placement_group" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_placement_group?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_placement_group?ref=v3.1.0"
 
   label                = "web-tier-anti-affinity"
   region               = "us-east"
@@ -22,15 +22,15 @@ module "placement_group" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -39,13 +39,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_placement_group.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/placement_group) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_label"></a> [label](#input\_label) | The label of the Placement Group. | `string` | n/a | yes |
 | <a name="input_placement_group_type"></a> [placement\_group\_type](#input\_placement\_group\_type) | The placement group type for Linodes in this Placement Group. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | The region of the Placement Group. | `string` | n/a | yes |
@@ -54,7 +54,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID of this Placement Group. |
 | <a name="output_is_compliant"></a> [is\_compliant](#output\_is\_compliant) | Whether all Linodes in this Placement Group are currently compliant. |
 | <a name="output_label"></a> [label](#output\_label) | The label of the Placement Group. |

@@ -79,6 +79,40 @@ variable "update_strategy" {
   }
 }
 
+variable "isolation_public_ipv4" {
+  description = "Whether nodes in this pool have public IPv4 addresses. LKE Enterprise clusters only; may not be available to all accounts. Null leaves it to the API."
+  type        = bool
+  default     = null
+}
+
+variable "isolation_public_ipv6" {
+  description = "Whether nodes in this pool have public IPv6 addresses. LKE Enterprise clusters only; may not be available to all accounts. Null leaves it to the API."
+  type        = bool
+  default     = null
+}
+
+variable "networking" {
+  description = "The VPC interfaces attached to each node, in order. The first must have type vpc and use the cluster's VPC subnet; later entries may be rdma_vpc. Requires API version v4beta and an enterprise-tier cluster. Changing it replaces the node pool."
+  type = object({
+    interfaces = list(object({
+      type      = string
+      vpc_id    = number
+      subnet_id = number
+    }))
+  })
+  default = null
+
+  validation {
+    condition     = var.networking == null || try(length(var.networking.interfaces) > 0 && var.networking.interfaces[0].type == "vpc", false)
+    error_message = "networking.interfaces must not be empty, and its first entry must have type vpc."
+  }
+
+  validation {
+    condition     = var.networking == null || try(alltrue([for i in var.networking.interfaces : contains(["vpc", "rdma_vpc"], i.type) && i.vpc_id > 0 && i.subnet_id > 0]), false)
+    error_message = "Each networking interface must have type vpc or rdma_vpc and positive vpc_id and subnet_id."
+  }
+}
+
 variable "labels" {
   description = "Key-value pairs added as labels to nodes in the node pool. Labels help classify your nodes and to easily select subsets of objects."
   type        = map(string)

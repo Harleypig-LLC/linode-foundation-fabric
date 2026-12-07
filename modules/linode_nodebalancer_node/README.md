@@ -8,7 +8,7 @@ traffic. The caller composes multiple nodes with its own `for_each`.
 
 ```hcl
 module "nodebalancer_node" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer_node?ref=v2.0.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer_node?ref=v3.1.0"
 
   nodebalancer_id = 12345
   config_id       = 67890
@@ -23,15 +23,15 @@ module "nodebalancer_node" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -40,13 +40,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_nodebalancer_node.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/nodebalancer_node) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_address"></a> [address](#input\_address) | The private IP Address and port (IP:PORT) where this backend can be reached. This must be a private IP address. | `string` | n/a | yes |
 | <a name="input_config_id"></a> [config\_id](#input\_config\_id) | The ID of the NodeBalancerConfig to access. | `number` | n/a | yes |
 | <a name="input_label"></a> [label](#input\_label) | The label for this node. This is for display purposes only. | `string` | n/a | yes |
@@ -58,7 +58,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_address"></a> [address](#output\_address) | The private IP Address and port (IP:PORT) where this backend can be reached. |
 | <a name="output_config_id"></a> [config\_id](#output\_config\_id) | The ID of the NodeBalancerConfig this node serves. |
 | <a name="output_id"></a> [id](#output\_id) | The ID of the NodeBalancer node resource. |

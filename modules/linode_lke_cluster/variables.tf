@@ -118,6 +118,31 @@ variable "control_plane" {
   default = null
 }
 
+variable "networking" {
+  description = "The pod network of an LKE Enterprise cluster. routing_mode is native (the API default) or vxlan; the other fields are configurable only under vxlan. Requires API version v4beta and may not be available to all accounts."
+  type = object({
+    routing_mode                       = optional(string)
+    cluster_cidr_ipv4                  = optional(string)
+    max_pods                           = optional(number)
+    node_cidr_mask_size_ipv4           = optional(number)
+    nodebalancer_backend_prefix_length = optional(number)
+    service_cluster_ip_range_ipv4      = optional(string)
+  })
+  default = null
+
+  validation {
+    condition     = var.networking == null || try(contains(["native", "vxlan"], var.networking.routing_mode), true)
+    error_message = "networking.routing_mode must be native or vxlan."
+  }
+
+  validation {
+    condition = var.networking == null || alltrue([
+      for c in compact([try(var.networking.cluster_cidr_ipv4, null), try(var.networking.service_cluster_ip_range_ipv4, null)]) : can(cidrnetmask(c))
+    ])
+    error_message = "networking.cluster_cidr_ipv4 and networking.service_cluster_ip_range_ipv4 must be IPv4 CIDRs."
+  }
+}
+
 variable "pool" {
   description = "The node pools in the cluster. At least one pool is required for standard tier clusters."
   type = list(object({

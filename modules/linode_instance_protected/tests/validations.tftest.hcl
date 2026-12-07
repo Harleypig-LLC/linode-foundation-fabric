@@ -162,6 +162,19 @@ run "rejects_negative_alert" {
   expect_failures = [var.alerts]
 }
 
+run "maintenance_policy_reaches_the_resource" {
+  command = plan
+
+  variables {
+    maintenance_policy = "linode/power_off_on"
+  }
+
+  assert {
+    condition     = linode_instance.instance.maintenance_policy == "linode/power_off_on"
+    error_message = "maintenance_policy should reach the resource"
+  }
+}
+
 run "example_basic_plans" {
   command = plan
 

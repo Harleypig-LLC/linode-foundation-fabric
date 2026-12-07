@@ -21,17 +21,19 @@ repos:
       - id: gitleaks
 
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.99.5
+    rev: v1.109.6
     hooks:
       - id: terraform_fmt
 
   - repo: local
     hooks:
+      # The two images below are pinned by tag and digest. Dependabot's
+      # pre-commit ecosystem does not read local hooks, so bump them by hand.
       # trivy config — terraform misconfiguration scan (Docker image, static).
       - id: trivy-config-terraform
         name: trivy config — terraform misconfig (docker)
         language: docker_image
-        entry: aquasec/trivy:0.71.2 config --quiet --misconfig-scanners terraform .
+        entry: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 config --quiet --misconfig-scanners terraform .
         files: \.tf$
         pass_filenames: false
       # tflint catches what terraform validate can't (deprecated syntax,
@@ -41,7 +43,7 @@ repos:
       - id: tflint
         name: tflint --recursive (docker)
         language: docker_image
-        entry: ghcr.io/terraform-linters/tflint:v0.63.1 --recursive --no-color
+        entry: ghcr.io/terraform-linters/tflint:v0.66.0@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc --recursive --no-color
         files: \.tf$
         pass_filenames: false
       # Module READMEs are terraform-docs-generated (bin/build-docs). This gate
@@ -60,6 +62,6 @@ repos:
       - id: yamllint
 
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.48.0
+    rev: v0.50.1
     hooks:
       - id: markdownlint-docker

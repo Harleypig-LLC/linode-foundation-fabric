@@ -49,6 +49,86 @@ run "rejects_uppercase_label" {
   expect_failures = [var.label]
 }
 
+run "settings_reach_the_resource" {
+  command = plan
+
+  variables {
+    acl           = "public-read"
+    cors_enabled  = true
+    endpoint_type = "E3"
+    versioning    = true
+    lifecycle_rules = [
+      {
+        id                            = "expire-old"
+        enabled                       = true
+        prefix                        = "logs/"
+        expiration                    = { days = 30 }
+        noncurrent_version_expiration = { days = 7 }
+      }
+    ]
+  }
+
+  assert {
+    condition     = linode_object_storage_bucket.this.acl == "public-read"
+    error_message = "acl should reach the resource"
+  }
+
+  assert {
+    condition     = linode_object_storage_bucket.this.cors_enabled == true
+    error_message = "cors_enabled should reach the resource"
+  }
+
+  assert {
+    condition     = linode_object_storage_bucket.this.endpoint_type == "E3"
+    error_message = "endpoint_type should reach the resource"
+  }
+
+  assert {
+    condition     = linode_object_storage_bucket.this.versioning == true
+    error_message = "versioning should reach the resource"
+  }
+
+  assert {
+    condition     = linode_object_storage_bucket.this.lifecycle_rule[0].expiration[0].days == 30
+    error_message = "lifecycle_rules should reach the resource"
+  }
+
+  assert {
+    condition     = linode_object_storage_bucket.this.lifecycle_rule[0].noncurrent_version_expiration[0].days == 7
+    error_message = "noncurrent_version_expiration should reach the resource"
+  }
+}
+
+run "rejects_bad_acl" {
+  command = plan
+
+  variables {
+    acl = "public" # not a canned ACL
+  }
+
+  expect_failures = [var.acl]
+}
+
+run "rejects_bad_endpoint_type" {
+  command = plan
+
+  variables {
+    endpoint_type = "E9" # not an endpoint type
+  }
+
+  expect_failures = [var.endpoint_type]
+}
+
+run "rejects_nonpositive_lifecycle_days" {
+  command = plan
+
+  variables {
+    lifecycle_rules = [{ enabled = true, expiration = { days = 0 } }]
+  }
+
+  expect_failures = [var.lifecycle_rules]
+}
+
 run "example_basic_plans" {
   command = plan
 

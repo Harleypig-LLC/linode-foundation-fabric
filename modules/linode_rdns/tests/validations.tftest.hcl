@@ -52,6 +52,25 @@ run "rejects_empty_hostname" {
   expect_failures = [var.rdns]
 }
 
+run "wait_for_available_reaches_the_resource" {
+  command = plan
+
+  variables {
+    rdns = {
+      web = {
+        address            = "192.0.2.10"
+        rdns               = "web.example.com"
+        wait_for_available = true
+      }
+    }
+  }
+
+  assert {
+    condition     = linode_rdns.rdns["web"].wait_for_available == true
+    error_message = "wait_for_available should reach the resource"
+  }
+}
+
 run "example_basic_plans" {
   command = plan
 

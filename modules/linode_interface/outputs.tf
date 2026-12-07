@@ -9,7 +9,7 @@ output "linode_id" {
 }
 
 output "firewall_id" {
-  description = "ID of the firewall the interface was created with (null for a VLAN interface)."
+  description = "ID of the firewall the interface was created with (-1 for none, null for a VLAN interface)."
   value       = linode_interface.this.firewall_id
 }
 

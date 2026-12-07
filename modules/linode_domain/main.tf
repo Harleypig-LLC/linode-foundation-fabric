@@ -13,7 +13,8 @@ resource "linode_domain" "domains" {
   # axfr_ips is not supported
   axfr_ips = []
 
-  # "slave" is not supported for type
+  # "slave" is not supported for type, so neither is master_ips: it names
+  # the primaries a slave domain transfers its zone from.
   type = "master"
 
   # Optional status field to control the rendering of the domain

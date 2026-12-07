@@ -7,7 +7,7 @@ This module manages one configuration profile on a Linode, wrapping the
 
 ```hcl
 module "boot_config" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_config?ref=v2.4.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_config?ref=v3.1.0"
 
   # The interface must exist before the profile boots the Linode.
   depends_on = [module.public_interface]
@@ -58,15 +58,15 @@ whole composition.
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.7 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4 |
+| ---- | ------- |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
 
 ## Modules
 
@@ -75,13 +75,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [linode_instance_config.this](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/instance_config) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_label"></a> [label](#input\_label) | The Config’s label for display purposes only. | `string` | n/a | yes |
 | <a name="input_linode_id"></a> [linode\_id](#input\_linode\_id) | The ID of the Linode to create this configuration profile under. | `number` | n/a | yes |
 | <a name="input_booted"></a> [booted](#input\_booted) | If true, the Linode will be booted into this config. | `bool` | `true` | no |
@@ -99,7 +99,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID of this Instance Config. |
 <!-- markdownlint-restore -->
 <!-- END_TF_DOCS -->

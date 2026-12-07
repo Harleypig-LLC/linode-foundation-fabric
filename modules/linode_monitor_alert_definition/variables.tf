@@ -100,6 +100,12 @@ variable "entity_ids" {
   default     = null
 }
 
+variable "group_by" {
+  description = "The dimension fields alert events are grouped by, such as entity_id. Null leaves the grouping to the API."
+  type        = set(string)
+  default     = null
+}
+
 variable "regions" {
   description = "The regions the alert definition applies to. Only used for region-scoped alerts."
   type        = list(string)

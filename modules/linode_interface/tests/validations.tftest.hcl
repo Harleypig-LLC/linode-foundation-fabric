@@ -50,15 +50,19 @@ run "rejects_vpc_interface_without_firewall" {
   expect_failures = [var.firewall_id]
 }
 
-# The API's explicit opt-out: no firewall at all.
-run "rejects_firewall_opt_out" {
+# The API's explicit opt-out: no firewall at all. It is a decision this
+# configuration can see, so it is accepted where an unset firewall is not.
+run "accepts_firewall_opt_out" {
   command = plan
 
   variables {
     firewall_id = -1
   }
 
-  expect_failures = [var.firewall_id]
+  assert {
+    condition     = linode_interface.this.firewall_id == -1
+    error_message = "firewall_id -1 should reach the resource"
+  }
 }
 
 run "rejects_zero_firewall_id" {
@@ -162,6 +166,54 @@ run "rejects_nonpositive_vpc_subnet_id" {
   }
 
   expect_failures = [var.vpc]
+}
+
+run "passes_rdma_vpc" {
+  command = plan
+
+  variables {
+    public      = null
+    firewall_id = null
+    rdma_vpc = {
+      subnet_id = 4321
+      ipv4      = { addresses = [{ address = "auto", primary = true }] }
+    }
+  }
+
+  assert {
+    condition     = linode_interface.this.rdma_vpc.subnet_id == 4321
+    error_message = "rdma_vpc should reach the resource"
+  }
+}
+
+run "rejects_nonpositive_rdma_vpc_subnet_id" {
+  command = plan
+
+  variables {
+    public      = null
+    firewall_id = null
+    rdma_vpc    = { subnet_id = 0 }
+  }
+
+  expect_failures = [var.rdma_vpc]
+}
+
+run "rejects_rdma_vpc_two_addresses" {
+  command = plan
+
+  variables {
+    public      = null
+    firewall_id = null
+    rdma_vpc = {
+      subnet_id = 4321
+      ipv4 = { addresses = [
+        { address = "auto", primary = true },
+        { address = "auto" },
+      ] }
+    }
+  }
+
+  expect_failures = [var.rdma_vpc]
 }
 
 run "example_basic_plans" {

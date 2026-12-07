@@ -1,8 +1,9 @@
 variable "rdns" {
-  description = "Reverse DNS entries"
+  description = "Reverse DNS entries. wait_for_available, when true, retries the assignment within the operation timeout; null leaves it to the provider."
   type = map(object({
-    address = string
-    rdns    = string
+    address            = string
+    rdns               = string
+    wait_for_available = optional(bool)
   }))
 
   validation {
