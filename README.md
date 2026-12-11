@@ -71,12 +71,12 @@ Each module under `modules/` wraps the Linode resource of the same name:
 ## Usage
 
 ```hcl
-module "volumes" {
+module "data_volume" {
   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.1.0"
 
-  volumes = {
-    data = { label = "data", region = "us-east", size = 20 }
-  }
+  label  = "data"
+  region = "us-east"
+  size   = 20
 }
 ```
 
