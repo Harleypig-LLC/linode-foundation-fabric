@@ -2,9 +2,9 @@
 # `lifecycle { prevent_destroy = true }` guard below. It exists as a separate
 # module because Terraform requires the `prevent_destroy` meta-argument to be
 # a literal — it cannot be driven by a variable — so a shared module cannot
-# toggle protection per instance. The base module stays destroyable (e.g.
-# servers/ server_volumes, which are recreated with their server); this
-# variant is for volumes holding irreplaceable data (harleypig-com-data).
+# toggle protection per instance. The base module stays destroyable (for a
+# volume recreated along with its server); this variant is for a volume
+# holding data that cannot be replaced.
 #
 # Keep variables.tf / outputs.tf / provider.tf in sync with ../linode_volume;
 # only this file (the lifecycle block) is meant to differ.
