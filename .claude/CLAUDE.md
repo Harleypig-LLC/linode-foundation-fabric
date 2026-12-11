@@ -1,8 +1,8 @@
 # linode-foundation-fabric — Agent Guide
 
 Auto-loaded entry point for AI agents working in linode-foundation-fabric — a
-generic, reusable Terraform module library (CFF-style) for Linode, built on the
-published `linode/linode` provider.
+generic, reusable Terraform module library (CFF-style) for Linode, built on
+the published `linode/linode` provider.
 
 ## The few things to internalize first
 
@@ -18,8 +18,8 @@ published `linode/linode` provider.
   `terraform init` fetches it — no dev-override. Tests are credential-free
   (`mock_provider`, `command = plan`). See `TESTS.md`.
 - **`master` is PR-only.** Branch first; never commit on `master`.
-- **Consumers pin this by git ref** (`?ref=vX.Y.Z`) and bump the ref to adopt a
-  new release.
+- **Consumers pin this by git ref** (`?ref=vX.Y.Z`) and bump the ref to adopt
+  a new release.
 
 ## Where the rest lives
 
