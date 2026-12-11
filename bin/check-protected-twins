@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
 #
-# Fail when a protected twin's variables.tf, outputs.tf or provider.tf
-# differs from its original's in any way .protected-twins does not declare.
-# The pre-commit hook and the CI checks job both run this one script.
+# Fail when a protected twin's .tf files, main.tf aside, differ from its
+# original's in any way .protected-twins does not declare. The pre-commit
+# hook and the CI checks job both run this one script.
 
 set -euo pipefail
 
+# Glob and sort order follow the locale; the declarations are written in C
+# order, so any other order would fail a tree that is in sync.
+export LC_ALL=C
+
 declarations=.protected-twins
-files=(variables.tf outputs.tf provider.tf)
+
+# Compared first, in this order, and required on both sides.
+required=(variables.tf outputs.tf provider.tf)
+
+# The one file a twin is meant to change: it holds the lifecycle block.
+exempt=main.tf
 
 #-----------------------------------------------------------------------------
 usage() {
@@ -17,16 +26,20 @@ Usage: ${0##*/} [-h|--help]
 Check that each protected twin module matches its original.
 
 Pairs are derived from the tree: every modules/<name>_protected beside a
-modules/<name>. For each pair, variables.tf, outputs.tf and provider.tf
-must be identical, except for the differences declared in
-$declarations at the repository root.
+modules/<name>. For each pair, every .tf file in the module directory except
+$exempt must exist on both sides and be identical, except for the
+differences declared in $declarations at the repository root.
+${required[*]} are required. Neither side's $exempt may declare a
+variable or output block, since those belong in the compared files.
 
 A declaration is a '== <twin>/<file>' line followed by the lines that
 differ, as the original has them ('- <line>') and as the twin has them
-('+ <line>'). Blank lines and lines starting with '#' are ignored. The
-declared set must match the tree exactly, so an undeclared difference
-fails, and so does a declaration the tree no longer has. On a failure the
-output shows the declared and actual sets as a diff.
+('+ <line>'). Files are listed in twin order, then ${required[*]},
+then any other .tf file, all in C-locale order. Blank lines and lines
+starting with '#' are ignored. The declared set must match the tree
+exactly, so an undeclared difference fails, and so does a declaration the
+tree no longer has. On a failure the output shows the declared and actual
+sets as a diff.
 
 Exit status: 0 in sync, 1 out of sync or a malformed tree, 2 usage error.
 Needs GNU diff (for its line-format options).
@@ -40,9 +53,52 @@ die() {
 }
 
 #-----------------------------------------------------------------------------
+# Print the files to compare for one pair: the required ones, then every
+# other .tf file either side has, $exempt left out.
+pair_files() {
+  local original=$1 twin=$2 path name
+  local -A seen=()
+
+  printf '%s\n' "${required[@]}"
+
+  for name in "${required[@]}" "$exempt"; do
+    seen[$name]=1
+  done
+
+  for path in "$original"/*.tf "$twin"/*.tf; do
+    [[ -f $path ]] || continue
+
+    name=${path##*/}
+
+    [[ -n ${seen[$name]:-} ]] && continue
+
+    seen[$name]=1
+    echo "$name"
+  done | sort
+}
+
+#-----------------------------------------------------------------------------
+# A variable or output block in $exempt is interface the compared files
+# never see, so a one-sided one would pass.
+check_exempt() {
+  local dir file
+
+  for dir in "$@"; do
+    file=$dir/$exempt
+
+    [[ -f $file ]] || continue
+
+    if grep -Eq '^[[:space:]]*(variable|output)[[:space:]]' "$file"; then
+      die "$file declares a variable or output block;" \
+        "move it to variables.tf or outputs.tf"
+    fi
+  done
+}
+
+#-----------------------------------------------------------------------------
 # Print the differences of every pair in the declaration format, in a
-# stable order (glob order, then the order of $files). Hunk positions are
-# left out on purpose, so an edit made to both sides elsewhere in a file
+# stable order (twin order, then the order of pair_files). Hunk positions
+# are left out on purpose, so an edit made to both sides elsewhere in a file
 # does not invalidate a declaration.
 actual_differences() {
   local twin original file out
@@ -50,13 +106,15 @@ actual_differences() {
   for twin in "${twins[@]}"; do
     original=${twin%_protected}
 
-    for file in "${files[@]}"; do
+    while IFS= read -r file; do
       [[ -f $original/$file ]] || die "$original/$file is missing"
       [[ -f $twin/$file ]] || die "$twin/$file is missing"
 
+      # %l omits the newline, so a last line that lacks one still prints
+      # on a line of its own.
       out=$(
         diff --unchanged-line-format='' \
-          --old-line-format='- %L' --new-line-format='+ %L' \
+          --old-line-format=$'- %l\n' --new-line-format=$'+ %l\n' \
           "$original/$file" "$twin/$file"
       ) && continue
 
@@ -64,13 +122,47 @@ actual_differences() {
       (($? == 1)) || die "diff failed on $original/$file and $twin/$file"
 
       printf '== %s\n%s\n' "$twin/$file" "$out"
-    done
+    done < <(pair_files "$original" "$twin")
   done
 }
 
 #-----------------------------------------------------------------------------
 declared_differences() {
   grep -v -e '^#' -e '^[[:space:]]*$' "$declarations" || true
+}
+
+#-----------------------------------------------------------------------------
+# A difference in the final newline alone prints as two identical lines,
+# so name it.
+newline_hints() {
+  local twin original file a b
+
+  for twin in "${twins[@]}"; do
+    original=${twin%_protected}
+
+    while IFS= read -r file; do
+      a=$(tail -c 1 "$original/$file" | od -An -c)
+      b=$(tail -c 1 "$twin/$file" | od -An -c)
+
+      [[ $a == "$b" || ($a != *'\n'* && $b != *'\n'*) ]] && continue
+
+      if [[ $a == *'\n'* ]]; then
+        echo "Note: $twin/$file has no final newline; $original/$file does."
+
+      else
+        echo "Note: $original/$file has no final newline; $twin/$file does."
+      fi
+    done < <(pair_files "$original" "$twin")
+  done
+}
+
+#-----------------------------------------------------------------------------
+# printf '%s\n' "" would print one empty line, which diff -u shows as an
+# extra '+' or '-' line.
+print_set() {
+  if [[ -n $1 ]]; then
+    printf '%s\n' "$1"
+  fi
 }
 
 #############################################################################
@@ -102,6 +194,8 @@ shopt -u nullglob
 
 for twin in "${twins[@]}"; do
   [[ -d ${twin%_protected} ]] || die "$twin has no original ${twin%_protected}"
+
+  check_exempt "${twin%_protected}" "$twin"
 done
 
 actual=$(actual_differences)
@@ -112,12 +206,15 @@ if [[ $actual == "$declared" ]]; then
   exit 0
 fi
 
-echo "Protected twins differ from their originals in ways" \
-  "$declarations does not declare." >&2
-echo "Make the change on both sides, or declare it in $declarations." >&2
-echo >&2
+{
+  echo "Protected twins differ from their originals in ways" \
+    "$declarations does not declare."
+  echo "Make the change on both sides, or declare it in $declarations."
+  newline_hints
+  echo
 
-diff -u --label "declared ($declarations)" --label "actual (tree)" \
-  <(printf '%s\n' "$declared") <(printf '%s\n' "$actual") >&2 || true
+  diff -u --label "declared ($declarations)" --label "actual (tree)" \
+    <(print_set "$declared") <(print_set "$actual") || true
+} >&2
 
 exit 1

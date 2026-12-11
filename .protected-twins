@@ -1,7 +1,6 @@
 # Intended differences between a protected twin and its original, read by
 # bin/check-protected-twins (run it with --help for the format). Every other
-# line of each twin's variables.tf, outputs.tf and provider.tf must match
-# its original's.
+# line of each twin's .tf files, main.tf aside, must match its original's.
 
 # linode_instance_protected ignores later changes to ipv4 and
 # network_helper (its lifecycle ignore_changes), whereas linode_instance

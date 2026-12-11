@@ -3,9 +3,9 @@
 # and `ignore_changes` must be literals in the resource block; a variable
 # cannot drive them and a module call cannot carry them.
 #
-# Keep variables.tf / outputs.tf / provider.tf in sync with
-# ../linode_instance_disk; only this file (the lifecycle block) is meant to
-# differ.
+# Keep every other .tf file (variables.tf, outputs.tf, provider.tf) in
+# sync with ../linode_instance_disk; only this file (the lifecycle block) is
+# meant to differ. bin/check-protected-twins enforces it.
 # The provider ties these three to image (AlsoRequires), so a swap or raw disk
 # fails to plan if they are sent at all. They keep their [] and {} defaults
 # rather than defaulting to null, because each is RequiresReplace: a disk
