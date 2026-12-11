@@ -66,6 +66,21 @@ jobs:
         # that action bundles actions/cache@v4, whose Node 20 runtime triggers
         # a deprecation warning. The hook environments are cheap to rebuild.
         run: pre-commit run --all-files --show-diff-on-failure
+      - name: Install bats
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends bats
+      - name: Shell tests (bats)
+        # bats exits 0 on a directory with no test files, so refuse one
+        # where the test files have gone missing.
+        run: |
+          set -euo pipefail
+          n=$(git ls-files 'tests/shell/test_*.bats' | wc -l)
+          if (( n == 0 )); then
+            echo "::error::no tests/shell/test_*.bats files tracked"
+            exit 1
+          fi
+          bats tests/shell/test_*.bats
 
   terraform:
     name: terraform
