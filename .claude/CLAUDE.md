@@ -9,9 +9,11 @@ published `linode/linode` provider.
 - **This is a library, not live infra.** It holds no account-specific config.
   Modules are validated and plan-tested here; real infrastructure is exercised
   by the consuming root configuration, never here.
-- **One module per Linode resource** (`modules/linode_<resource>/`), factory
-  `for_each` interface; inputs mirror settable attributes, outputs the computed
-  ones.
+- **One module per Linode resource** (`modules/linode_<resource>/`), in one
+  of two interface shapes: a factory (`for_each` over a map inside the module)
+  for bulk collections, or single-resource with scalar outputs, composed by
+  the caller — see `CONVENTIONS.md`. Inputs mirror settable attributes,
+  outputs the computed ones.
 - **The provider is published** (`linode/linode` on the Registry), so
   `terraform init` fetches it — no dev-override. Tests are credential-free
   (`mock_provider`, `command = plan`). See `TESTS.md`.
