@@ -1,11 +1,14 @@
-# Protected variant of ../linode_instance: identical in every way except the
-# `lifecycle` block at the bottom. It is a separate module because
+# Protected variant of ../linode_instance: identical except the `lifecycle`
+# block at the bottom and the variable descriptions declared in
+# .protected-twins. It is a separate module because
 # `prevent_destroy` and `ignore_changes` must be literals in the resource
 # block; a variable cannot drive them and a module call cannot carry them, so
 # one shared module cannot toggle protection per instance.
 #
 # Keep variables.tf / outputs.tf / provider.tf in sync with ../linode_instance;
-# only this file (the lifecycle block) is meant to differ.
+# only this file (the lifecycle block) and the variable descriptions declared
+# in .protected-twins are meant to differ. bin/check-protected-twins enforces
+# it.
 locals {
   # An empty set is sent as null: [] reads as a change from the instance's
   # current addresses and, ipv4 being ForceNew, would replace it.

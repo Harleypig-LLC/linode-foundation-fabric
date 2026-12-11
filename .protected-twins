@@ -1,0 +1,13 @@
+# Intended differences between a protected twin and its original, read by
+# bin/check-protected-twins (run it with --help for the format). Every other
+# line of each twin's variables.tf, outputs.tf and provider.tf must match
+# its original's.
+
+# linode_instance_protected ignores later changes to ipv4 and
+# network_helper (its lifecycle ignore_changes), whereas linode_instance
+# replaces the server. Each description says what its own module does.
+== modules/linode_instance_protected/variables.tf
+-   description = "Reserved IPv4 addresses to assign to the Linode at creation. Null (the default) or an empty set omits the argument and Linode assigns an address as before. Changing it forces replacement; see the README."
++   description = "Reserved IPv4 addresses to assign to the Linode at creation. Null (the default) or an empty set omits the argument and Linode assigns an address as before. Read at creation only: this module ignores later changes (they plan nothing); add addresses to a running Linode with the IP resources. See the README."
+-   description = "Whether Network Helper is enabled for the Linode, set at creation. Applies to Linodes on Linode Interfaces only. Null (the default) omits the argument and the account's network_helper setting decides. Changing it forces replacement; see the README."
++   description = "Whether Network Helper is enabled for the Linode, set at creation. Applies to Linodes on Linode Interfaces only. Null (the default) omits the argument and the account's network_helper setting decides. Read at creation only: this module ignores later changes (they plan nothing); change it on a running Linode through its interface settings. See the README."

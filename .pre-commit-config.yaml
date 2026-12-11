@@ -55,6 +55,15 @@ repos:
         entry: bin/build-docs --check
         files: (\.tf|\.terraform-docs\.yml)$
         pass_filenames: false
+      # Each modules/<name>_protected twin keeps variables.tf, outputs.tf and
+      # provider.tf identical to modules/<name>'s, except for the
+      # differences declared in .protected-twins. Non-modifying.
+      - id: protected-twins-check
+        name: protected twins match their originals
+        language: script
+        entry: bin/check-protected-twins
+        files: ^(modules/|\.protected-twins$|bin/check-protected-twins$)
+        pass_filenames: false
 
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
