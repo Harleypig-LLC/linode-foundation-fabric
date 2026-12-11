@@ -1,8 +1,10 @@
-# Keeps the pins current. Three things it does not reach, bumped by hand:
+# Keeps the pins current. Four things it does not reach, bumped by hand:
 # the tflint and trivy images in .pre-commit-config.yaml (local docker_image
 # hooks, which the pre-commit ecosystem does not read), every rev in
-# .pre-commit-config-fix.yaml (it reads .pre-commit-config.yaml only), and
-# TERRAFORM_DOCS_VERSION in ci.yml (installed by URL).
+# .pre-commit-config-fix.yaml (it reads .pre-commit-config.yaml only),
+# TERRAFORM_DOCS_VERSION with its TERRAFORM_DOCS_SHA256 in ci.yml (installed
+# by URL), and PRE_COMMIT_VERSION in ci.yml (installed with pip, which has
+# no manifest here).
 version: 2
 updates:
   - package-ecosystem: github-actions

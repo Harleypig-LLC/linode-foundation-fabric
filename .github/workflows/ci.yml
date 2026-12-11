@@ -18,8 +18,12 @@ env:
   # Tracks the newest Terraform 1.x: setup-terraform installs the latest
   # release satisfying the constraint. The modules' floor is >= 1.11.
   TERRAFORM_VERSION: "<2.0.0"
-  # Not a Dependabot ecosystem (installed by URL); bump by hand.
+  # Neither is a Dependabot ecosystem here; bump both by hand. The checksum
+  # is the linux-amd64 line of the release's
+  # terraform-docs-v<version>.sha256sum asset.
   TERRAFORM_DOCS_VERSION: "0.25.1"
+  TERRAFORM_DOCS_SHA256: "246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76"
+  PRE_COMMIT_VERSION: "4.7.0"
 
 jobs:
   checks:
@@ -46,11 +50,12 @@ jobs:
           set -euo pipefail
           ver="${TERRAFORM_DOCS_VERSION}"
           curl -fsSL "https://terraform-docs.io/dl/v${ver}/terraform-docs-v${ver}-linux-amd64.tar.gz" -o /tmp/tfdocs.tgz
+          echo "${TERRAFORM_DOCS_SHA256}  /tmp/tfdocs.tgz" | sha256sum -c -
           tar -xzf /tmp/tfdocs.tgz -C /tmp terraform-docs
           sudo install /tmp/terraform-docs /usr/local/bin/terraform-docs
           terraform-docs --version
       - name: Install pre-commit
-        run: pip install pre-commit
+        run: pip install "pre-commit==${PRE_COMMIT_VERSION}"
       - name: Run pre-commit (check config)
         env:
           # no-commit-to-branch is a local edit-time guard; in CI the commit
