@@ -30,10 +30,11 @@ repos:
       # The two images below are pinned by tag and digest. Dependabot's
       # pre-commit ecosystem does not read local hooks, so bump them by hand.
       # trivy config — terraform misconfiguration scan (Docker image, static).
+      # Pulled from the trivy project's own GitHub registry, not Docker Hub.
       - id: trivy-config-terraform
         name: trivy config — terraform misconfig (docker)
         language: docker_image
-        entry: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 config --quiet --misconfig-scanners terraform .
+        entry: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 config --quiet --misconfig-scanners terraform .
         files: \.tf$
         pass_filenames: false
       # tflint catches what terraform validate can't (deprecated syntax,
