@@ -56,8 +56,8 @@ repos:
         files: (\.tf|\.terraform-docs\.yml)$
         pass_filenames: false
       # Each modules/<name>_protected twin keeps variables.tf, outputs.tf and
-      # provider.tf identical to modules/<name>'s, bar the differences
-      # declared in .protected-twins. Non-modifying.
+      # provider.tf identical to modules/<name>'s, except for the
+      # differences declared in .protected-twins. Non-modifying.
       - id: protected-twins-check
         name: protected twins match their originals
         language: script

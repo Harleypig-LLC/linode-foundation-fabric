@@ -25,8 +25,8 @@ A declaration is a '== <twin>/<file>' line followed by the lines that
 differ, as the original has them ('- <line>') and as the twin has them
 ('+ <line>'). Blank lines and lines starting with '#' are ignored. The
 declared set must match the tree exactly, so an undeclared difference
-fails and so does a declaration that no longer matches one. On a failure
-the output shows the declared and actual sets as a diff.
+fails, and so does a declaration the tree no longer has. On a failure the
+output shows the declared and actual sets as a diff.
 
 Exit status: 0 in sync, 1 out of sync or a malformed tree, 2 usage error.
 Needs GNU diff (for its line-format options).
@@ -112,7 +112,8 @@ if [[ $actual == "$declared" ]]; then
   exit 0
 fi
 
-echo "Protected twins differ from their originals other than as declared." >&2
+echo "Protected twins differ from their originals in ways" \
+  "$declarations does not declare." >&2
 echo "Make the change on both sides, or declare it in $declarations." >&2
 echo >&2
 
