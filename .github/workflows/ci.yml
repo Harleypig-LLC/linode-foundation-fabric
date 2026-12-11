@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels the run on the older one. A push
+# to master is never cancelled, so every merge commit gets a full run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   # Tracks the newest Terraform 1.x: setup-terraform installs the latest
   # release satisfying the constraint. The modules' floor is >= 1.11.
