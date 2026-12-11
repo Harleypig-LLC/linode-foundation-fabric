@@ -23,12 +23,14 @@ updates:
       pre-commit:
         patterns: ["*"]
 
-  # The linode/linode constraint in every module's provider.tf, plus the root
-  # template; group-by puts one provider bump in one pull request.
+  # The linode/linode constraint in every module's provider.tf, the root
+  # template and each composed example; group-by puts one provider bump in
+  # one pull request.
   - package-ecosystem: terraform
     directories:
       - /
       - /modules/*
+      - /examples/*
     schedule:
       interval: weekly
     groups:
