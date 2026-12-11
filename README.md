@@ -98,7 +98,8 @@ terraform -chdir=modules/linode_volume init
 terraform -chdir=modules/linode_volume test
 ```
 
-See [`.claude/TESTS.md`](.claude/TESTS.md).
+See [`.claude/TESTS.md`](.claude/TESTS.md). What CI checks, and what each
+failure means, is in [`docs/CI.md`](docs/CI.md).
 
 [ln]: https://www.linode.com
 [prov]: https://registry.terraform.io/providers/linode/linode/latest
