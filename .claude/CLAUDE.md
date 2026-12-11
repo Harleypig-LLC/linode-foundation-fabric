@@ -10,9 +10,11 @@ the published `linode/linode` provider.
   Modules are validated and plan-tested here; real infrastructure is exercised
   by the consuming root configuration, never here.
 - **One module per Linode resource** (`modules/linode_<resource>/`), in one
-  of two interface shapes: a factory (`for_each` over a map inside the module)
-  for bulk collections, or single-resource with scalar outputs, composed by
-  the caller — see `CONVENTIONS.md`. Inputs mirror settable attributes,
+  of two interface shapes. A **factory** takes a map, runs `for_each` inside
+  the module and returns maps; it suits bulk collections. A
+  **single-resource** module takes scalar and list inputs, manages one
+  resource and returns scalars; the caller composes it with its own
+  `for_each`. See `CONVENTIONS.md`. Inputs mirror settable attributes,
   outputs the computed ones.
 - **The provider is published** (`linode/linode` on the Registry), so
   `terraform init` fetches it — no dev-override. Tests are credential-free

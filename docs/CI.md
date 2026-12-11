@@ -28,12 +28,23 @@ skipped in CI: it guards a local edit, and the commit already exists.
 | `terraform_fmt` | Terraform formatting | run `terraform fmt -recursive` |
 | `trivy-config-terraform` | Terraform misconfiguration | a module allows an unsafe setting |
 | `tflint` | Terraform lint (`.tflint.hcl`) | deprecated syntax, an untyped or undocumented variable, and the like |
-| `terraform-docs-check` | module READMEs | a README is stale: run `bin/build-docs` |
-| `protected-twins-check` | each `_protected` twin's `variables.tf`, `outputs.tf` and `provider.tf` against its original's | a change reached one side only: make it on both, or declare it in `.protected-twins` (`bin/check-protected-twins --help`) |
+| `terraform-docs-check` | module READMEs | a README is stale, or `terraform-docs` is not the pinned version: run `bin/build-docs` with the version `ci.yml` pins |
+| `protected-twins-check` | each `_protected` twin's `.tf` files, `main.tf` aside, against its original's | a change reached one side only: make it on both, or declare it in `.protected-twins` (`bin/check-protected-twins --help`) |
 | `yamllint` | YAML style (`.yamllint`) | a YAML file breaks the style |
 | `markdownlint-docker` | Markdown style (`.markdownlintrc`) | a Markdown file breaks the style |
 | `actionlint-docker` | workflow syntax, expressions and `run:` shell | a workflow is malformed |
 | `zizmor` | workflow and Dependabot security, offline | a workflow or update rule is unsafe |
+
+`actionlint-docker` pulls its image from Docker Hub, the only registry its
+project publishes to; when a pull fails there, re-run the failed job.
+
+Locally, pre-commit passes a hook only the files a commit adds or changes,
+so a commit that only deletes files under `modules/` does not run
+`protected-twins-check`. The CI run of every hook still catches it.
+
+After the hooks, the job runs the shell tests: the bats suites in
+`tests/shell/` (`.claude/TESTS.md`). It fails if no test file is tracked,
+since bats passes on none.
 
 Run the same gate locally with:
 
@@ -44,9 +55,9 @@ SKIP=no-commit-to-branch pre-commit run --all-files               # checks
 
 ## The `terraform` job
 
-Checks formatting with `terraform fmt -check -recursive`, then, for each
-directory under `modules/` and `examples/`, runs `terraform init`,
-`terraform validate` and `terraform test`. The tests are plan-only under a
+Checks formatting with `terraform fmt -check -recursive`, then runs
+`bin/test-modules`: for each directory under `modules/` and `examples/`,
+`terraform init`, `terraform validate` and `terraform test`. The tests are plan-only under a
 mock provider; [`.claude/TESTS.md`](../.claude/TESTS.md) describes them.
 
 A failure means one of these:
@@ -60,7 +71,7 @@ A failure means one of these:
   or an `expect_failures` validation did not fire.
 - **has no tests/\*.tftest.hcl** or **ran no tests** — a directory has no
   test file, or its tests ran nothing. `terraform test` itself passes on
-  zero tests, so this step refuses it.
+  zero tests, so `bin/test-modules` refuses such a directory.
 
 ## Dependabot
 

@@ -73,7 +73,9 @@ downloads the provider schema).
   (config: `.terraform-docs.yml`), the single code path for both the
   regenerate hook and the `terraform-docs-check` gate (`bin/build-docs
   --check`), so they cannot drift. A module keeps hand-written prose around the
-  generated block.
+  generated block. It refuses any `terraform-docs` but the version CI pins
+  (`TERRAFORM_DOCS_VERSION` in `.github/workflows/ci.yml`), since another
+  version renders every README differently.
 
 ## Versioning & tagging
 
@@ -108,7 +110,7 @@ N/A. For the Terraform stack, qa-check composes **terraform-review**.
 | 3 | Type-check | **N/A** | HCL. |
 | 4 | Code smell | **Off** | `arch-review` ad hoc. |
 | 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. |
-| 6 | Tests | **Active** | Plan-only `.tftest.hcl` per module (`mock_provider`, credential-free). See `TESTS.md`. |
+| 6 | Tests | **Active** | Plan-only `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules`; bats suites for the `bin/` scripts. See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root configuration owns real-infra testing. |
 | 9 | Compatibility | **N/A** | Single provider. |
