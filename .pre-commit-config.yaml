@@ -65,3 +65,18 @@ repos:
     rev: v0.50.1
     hooks:
       - id: markdownlint-docker
+
+  # Workflow checks: actionlint for syntax, expressions and the shell in run:
+  # steps; zizmor for workflow and Dependabot security findings. --offline
+  # keeps zizmor credential-free: it would otherwise read GH_TOKEN and run
+  # its online audits.
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint-docker
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+        args: [--offline, --no-progress]
