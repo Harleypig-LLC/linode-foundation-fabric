@@ -8,19 +8,36 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels the run on the older one. A push
+# to master is never cancelled, so every merge commit gets a full run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   # Tracks the newest Terraform 1.x: setup-terraform installs the latest
   # release satisfying the constraint. The modules' floor is >= 1.11.
   TERRAFORM_VERSION: "<2.0.0"
-  # Not a Dependabot ecosystem (installed by URL); bump by hand.
+  # Neither is a Dependabot ecosystem here; bump both by hand. The checksum
+  # is the linux-amd64 line of the release's
+  # terraform-docs-v<version>.sha256sum asset.
   TERRAFORM_DOCS_VERSION: "0.25.1"
+  TERRAFORM_DOCS_SHA256: "246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76"
+  PRE_COMMIT_VERSION: "4.7.0"
 
 jobs:
   checks:
     name: checks
     runs-on: ubuntu-latest
+    # A run takes under two minutes; this bounds a hung network step
+    # (pip, curl, terraform init, an image pull) well short of the
+    # six-hour default.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Neither job pushes, so the token is not left in .git/config.
+          persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
@@ -33,11 +50,12 @@ jobs:
           set -euo pipefail
           ver="${TERRAFORM_DOCS_VERSION}"
           curl -fsSL "https://terraform-docs.io/dl/v${ver}/terraform-docs-v${ver}-linux-amd64.tar.gz" -o /tmp/tfdocs.tgz
+          echo "${TERRAFORM_DOCS_SHA256}  /tmp/tfdocs.tgz" | sha256sum -c -
           tar -xzf /tmp/tfdocs.tgz -C /tmp terraform-docs
           sudo install /tmp/terraform-docs /usr/local/bin/terraform-docs
           terraform-docs --version
       - name: Install pre-commit
-        run: pip install pre-commit
+        run: pip install "pre-commit==${PRE_COMMIT_VERSION}"
       - name: Run pre-commit (check config)
         env:
           # no-commit-to-branch is a local edit-time guard; in CI the commit
@@ -51,8 +69,12 @@ jobs:
   terraform:
     name: terraform
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Neither job pushes, so the token is not left in .git/config.
+          persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
@@ -62,12 +84,25 @@ jobs:
       - name: fmt check
         run: terraform fmt -check -recursive modules/ examples/
       - name: validate + test each module and composed example
+        # terraform test exits 0 on "0 passed", so a directory whose tests
+        # went missing would stay green: refuse one with no test file, and
+        # one whose run reports no test passed.
         run: |
           set -euo pipefail
+          shopt -s nullglob
           for m in modules/*/ examples/*/; do
             echo "::group::$m"
+            tests=("$m"tests/*.tftest.hcl)
+            if (( ${#tests[@]} == 0 )); then
+              echo "::error::$m has no tests/*.tftest.hcl"
+              exit 1
+            fi
             terraform -chdir="$m" init -input=false
             terraform -chdir="$m" validate
-            terraform -chdir="$m" test
+            terraform -chdir="$m" test -no-color | tee "$RUNNER_TEMP/test.log"
+            if ! grep -Eq '^Success! [1-9][0-9]* passed' "$RUNNER_TEMP/test.log"; then
+              echo "::error::$m ran no tests"
+              exit 1
+            fi
             echo "::endgroup::"
           done

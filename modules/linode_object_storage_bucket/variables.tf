@@ -1,13 +1,12 @@
-# NOTE: Object Storage region IDs use the cluster style (e.g. us-east-1,
-# eu-central-1) and differ from compute region IDs (us-east). The value here
-# must match the bucket's S3 endpoint host (us-east-1 -> us-east-1.linodeobjects.com).
+# The provider's region argument takes a Linode region id (us-east, us-mia),
+# not an Object Storage cluster id (us-east-1).
 variable "region" {
-  description = "The Object Storage region (cluster) the bucket lives in, e.g. us-east-1."
+  description = "The Linode region id the bucket lives in, e.g. us-east or us-mia."
   type        = string
 
   validation {
     condition     = can(regex("^[a-z]{2}-[a-z]+(-[0-9]+)?$", var.region))
-    error_message = "Region must look like an Object Storage region/cluster id, e.g. us-east-1 or eu-central-1."
+    error_message = "Region must be a valid Linode region id, e.g. us-east, us-mia or jp-tyo-3."
   }
 }
 

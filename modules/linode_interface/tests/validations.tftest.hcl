@@ -216,6 +216,29 @@ run "rejects_rdma_vpc_two_addresses" {
   expect_failures = [var.rdma_vpc]
 }
 
+run "rejects_two_interface_kinds" {
+  command = plan
+
+  variables {
+    firewall_id = 1001
+    vpc = {
+      subnet_id = 42
+    } # alongside the default public = {}
+  }
+
+  expect_failures = [var.public]
+}
+
+run "rejects_no_interface_kind" {
+  command = plan
+
+  variables {
+    public = null
+  }
+
+  expect_failures = [var.public]
+}
+
 run "example_basic_plans" {
   command = plan
 

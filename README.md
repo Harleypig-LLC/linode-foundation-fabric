@@ -71,12 +71,12 @@ Each module under `modules/` wraps the Linode resource of the same name:
 ## Usage
 
 ```hcl
-module "volumes" {
+module "data_volume" {
   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.1.0"
 
-  volumes = {
-    data = { label = "data", region = "us-east", size = 20 }
-  }
+  label  = "data"
+  region = "us-east"
+  size   = 20
 }
 ```
 
@@ -98,7 +98,8 @@ terraform -chdir=modules/linode_volume init
 terraform -chdir=modules/linode_volume test
 ```
 
-See [`.claude/TESTS.md`](.claude/TESTS.md).
+See [`.claude/TESTS.md`](.claude/TESTS.md). What CI checks, and what each
+failure means, is in [`docs/CI.md`](docs/CI.md).
 
 [ln]: https://www.linode.com
 [prov]: https://registry.terraform.io/providers/linode/linode/latest

@@ -9,7 +9,7 @@ output "label" {
 }
 
 output "region" {
-  description = "The region (cluster) the bucket resides in."
+  description = "The region the bucket resides in."
   value       = linode_object_storage_bucket.this.region
 }
 

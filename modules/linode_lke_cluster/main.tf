@@ -46,6 +46,12 @@ resource "linode_lke_cluster" "this" {
     }
   }
 
+  # ICEBOX: 2026-12-11 - the provider's inline pool block (linode/linode
+  # 4.10.0) has no isolation_public_ipv4, isolation_public_ipv6 or
+  # networking; only linode_lke_node_pool takes them. Keywords: lke pool
+  # isolation, public ipv4 ipv6 isolation, pool networking interfaces, pool
+  # vpc, enterprise node pool. Use the linode_lke_node_pool module (with
+  # external_pool_tags) until a provider release adds them to this block.
   dynamic "pool" {
     for_each = var.pool
     content {

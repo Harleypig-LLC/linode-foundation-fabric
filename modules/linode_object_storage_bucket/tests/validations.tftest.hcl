@@ -6,7 +6,7 @@
 mock_provider "linode" {}
 
 variables {
-  region = "us-east-1"
+  region = "us-east"
   label  = "harleypig-terraform-state"
 }
 
@@ -23,7 +23,7 @@ run "rejects_bad_region" {
   command = plan
 
   variables {
-    region = "useast1" # missing the hyphen, not a region/cluster id
+    region = "useast1" # missing the hyphen, not a region id
   }
 
   expect_failures = [var.region]

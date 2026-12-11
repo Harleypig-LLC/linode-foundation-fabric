@@ -1,0 +1,69 @@
+# Continuous integration
+
+CI is one GitHub Actions workflow, `.github/workflows/ci.yml`. It runs on
+every pull request and on every push to `master`, and both of its jobs are
+required checks on `master`. Neither job needs a Linode token: nothing here
+creates real infrastructure.
+
+A newer push to a pull request cancels the run still going on an older one.
+A push to `master` is never cancelled. Each job stops after 15 minutes; a
+normal run takes under two, so a timeout means a step hung, usually on the
+network.
+
+## The `checks` job
+
+Installs Terraform, Python, terraform-docs (verified against a pinned
+SHA-256) and a pinned pre-commit, then runs every hook in
+`.pre-commit-config.yaml` over the whole tree. `no-commit-to-branch` is
+skipped in CI: it guards a local edit, and the commit already exists.
+
+| Hook | Checks | A failure means |
+|------|--------|-----------------|
+| `check-merge-conflict` | conflict markers | a merge was left unresolved |
+| `check-added-large-files` | file size | a large file was committed |
+| `check-case-conflict` | file names | two names differ only in case |
+| `check-yaml` | YAML syntax | a YAML file does not parse |
+| `detect-private-key` | private key headers | a key was committed |
+| `gitleaks` | secrets | a credential was committed |
+| `terraform_fmt` | Terraform formatting | run `terraform fmt -recursive` |
+| `trivy-config-terraform` | Terraform misconfiguration | a module allows an unsafe setting |
+| `tflint` | Terraform lint (`.tflint.hcl`) | deprecated syntax, an untyped or undocumented variable, and the like |
+| `terraform-docs-check` | module READMEs | a README is stale: run `bin/build-docs` |
+| `yamllint` | YAML style (`.yamllint`) | a YAML file breaks the style |
+| `markdownlint-docker` | Markdown style (`.markdownlintrc`) | a Markdown file breaks the style |
+| `actionlint-docker` | workflow syntax, expressions and `run:` shell | a workflow is malformed |
+| `zizmor` | workflow and Dependabot security, offline | a workflow or update rule is unsafe |
+
+Run the same gate locally with:
+
+```sh
+pre-commit run --config .pre-commit-config-fix.yaml --all-files  # fixers
+SKIP=no-commit-to-branch pre-commit run --all-files               # checks
+```
+
+## The `terraform` job
+
+Checks formatting with `terraform fmt -check -recursive`, then, for each
+directory under `modules/` and `examples/`, runs `terraform init`,
+`terraform validate` and `terraform test`. The tests are plan-only under a
+mock provider; [`.claude/TESTS.md`](../.claude/TESTS.md) describes them.
+
+A failure means one of these:
+
+- **fmt** — a `.tf` file is not formatted.
+- **init** — the provider could not be downloaded, or a constraint cannot be
+  met.
+- **validate** — a module does not parse or does not match the provider
+  schema.
+- **test** — a run block failed: a plan errored, an assertion did not hold,
+  or an `expect_failures` validation did not fire.
+- **has no tests/\*.tftest.hcl** or **ran no tests** — a directory has no
+  test file, or its tests ran nothing. `terraform test` itself passes on
+  zero tests, so this step refuses it.
+
+## Dependabot
+
+`.github/dependabot.yml` bumps the Actions, the pre-commit hook revisions and
+the `linode/linode` provider constraint weekly, each after a seven-day
+cooldown. The comment at the top of that file lists the pins it does not
+reach, which are bumped by hand.

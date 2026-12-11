@@ -9,6 +9,6 @@ terraform {
 module "object_storage_bucket" {
   source = "../.."
 
-  region = "us-east-1"
+  region = "us-east"
   label  = "harleypig-terraform-state"
 }
