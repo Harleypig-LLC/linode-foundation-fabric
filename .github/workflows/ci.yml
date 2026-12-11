@@ -84,25 +84,6 @@ jobs:
       - name: fmt check
         run: terraform fmt -check -recursive modules/ examples/
       - name: validate + test each module and composed example
-        # terraform test exits 0 on "0 passed", so a directory whose tests
-        # went missing would stay green: refuse one with no test file, and
-        # one whose run reports no test passed.
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          for m in modules/*/ examples/*/; do
-            echo "::group::$m"
-            tests=("$m"tests/*.tftest.hcl)
-            if (( ${#tests[@]} == 0 )); then
-              echo "::error::$m has no tests/*.tftest.hcl"
-              exit 1
-            fi
-            terraform -chdir="$m" init -input=false
-            terraform -chdir="$m" validate
-            terraform -chdir="$m" test -no-color | tee "$RUNNER_TEMP/test.log"
-            if ! grep -Eq '^Success! [1-9][0-9]* passed' "$RUNNER_TEMP/test.log"; then
-              echo "::error::$m ran no tests"
-              exit 1
-            fi
-            echo "::endgroup::"
-          done
+        # bin/test-modules also refuses a directory with no tests, or whose
+        # tests ran none: terraform test itself passes on zero tests.
+        run: bin/test-modules

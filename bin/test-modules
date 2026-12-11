@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+#
+# Run terraform init, validate and test in each module and composed example,
+# and fail a directory that has no tests or whose tests ran none. CI's
+# terraform job runs this script.
+
+set -euo pipefail
+
+export LC_ALL=C
+
+# Set while an Actions log group is open.
+grouped=
+
+#-----------------------------------------------------------------------------
+usage() {
+  cat << EOF
+Usage: ${0##*/} [-h|--help] [DIR...]
+
+Run terraform init, validate and test in each DIR (default: every
+directory under modules/ and examples/), stopping at the first failure.
+
+terraform test passes on zero tests, so a directory also fails when it has
+no tests/*.tftest.hcl, or when its run reports no test passed.
+
+Under GitHub Actions (GITHUB_ACTIONS=true) each directory's output is a
+collapsible log group and each refusal is an error annotation.
+
+Exit status: 0 all passed, 1 a directory failed, 2 usage error.
+EOF
+}
+
+#-----------------------------------------------------------------------------
+in_actions() {
+  [[ ${GITHUB_ACTIONS:-} == true ]]
+}
+
+#-----------------------------------------------------------------------------
+group() {
+  if in_actions; then
+    echo "::group::$1"
+    grouped=1
+
+  else
+    echo "==> $1"
+  fi
+}
+
+#-----------------------------------------------------------------------------
+endgroup() {
+  if [[ -n $grouped ]]; then
+    echo "::endgroup::"
+    grouped=
+  fi
+}
+
+#-----------------------------------------------------------------------------
+# Close the open group before the error, so the Actions log folds cleanly
+# and the annotation shows outside the fold.
+refuse() {
+  endgroup
+
+  if in_actions; then
+    echo "::error::$1"
+
+  else
+    echo "${0##*/}: $1" >&2
+  fi
+
+  exit 1
+}
+
+#-----------------------------------------------------------------------------
+test_dir() {
+  local dir=$1 out rc=0
+  local -a tests
+
+  group "$dir"
+
+  tests=("$dir"tests/*.tftest.hcl)
+
+  ((${#tests[@]} > 0)) || refuse "$dir has no tests/*.tftest.hcl"
+
+  terraform -chdir="$dir" init -input=false || refuse "$dir: init failed"
+  terraform -chdir="$dir" validate || refuse "$dir: validate failed"
+
+  # Captured for the summary check, then printed. tee /dev/stderr would
+  # reopen stderr, truncating it when it is a file.
+  out=$(terraform -chdir="$dir" test -no-color 2>&1) || rc=$?
+
+  printf '%s\n' "$out"
+
+  ((rc == 0)) || refuse "$dir: test failed"
+
+  grep -Eq '^Success! [1-9][0-9]* passed' <<< "$out" \
+    || refuse "$dir ran no tests"
+
+  endgroup
+}
+
+#############################################################################
+
+case ${1:-} in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+
+  -*)
+    usage >&2
+    exit 2
+    ;;
+esac
+
+cd "$(git rev-parse --show-toplevel)"
+
+shopt -s nullglob
+
+dirs=("$@")
+
+if ((${#dirs[@]} == 0)); then
+  dirs=(modules/*/ examples/*/)
+fi
+
+# An empty tree would pass vacuously.
+((${#dirs[@]} > 0)) || refuse "no directories to test"
+
+for dir in "${dirs[@]}"; do
+  [[ -d $dir ]] || refuse "$dir is not a directory"
+
+  test_dir "${dir%/}/"
+done
