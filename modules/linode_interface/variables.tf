@@ -60,6 +60,13 @@ variable "public" {
     }))
   })
   default = null
+
+  # The provider refuses any other count at plan time (ExactlyOneOf); this
+  # check gives the same answer under mock_provider and names the inputs.
+  validation {
+    condition     = length([for k in [var.public, var.vlan, var.vpc, var.rdma_vpc] : k if k != null]) == 1
+    error_message = "Exactly one of public, vlan, vpc and rdma_vpc must be set."
+  }
 }
 
 variable "vlan" {
