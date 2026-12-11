@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+#
+# Fail when a protected twin's variables.tf, outputs.tf or provider.tf
+# differs from its original's in any way .protected-twins does not declare.
+# The pre-commit hook and the CI checks job both run this one script.
+
+set -euo pipefail
+
+declarations=.protected-twins
+files=(variables.tf outputs.tf provider.tf)
+
+#-----------------------------------------------------------------------------
+usage() {
+  cat << EOF
+Usage: ${0##*/} [-h|--help]
+
+Check that each protected twin module matches its original.
+
+Pairs are derived from the tree: every modules/<name>_protected beside a
+modules/<name>. For each pair, variables.tf, outputs.tf and provider.tf
+must be identical, except for the differences declared in
+$declarations at the repository root.
+
+A declaration is a '== <twin>/<file>' line followed by the lines that
+differ, as the original has them ('- <line>') and as the twin has them
+('+ <line>'). Blank lines and lines starting with '#' are ignored. The
+declared set must match the tree exactly, so an undeclared difference
+fails and so does a declaration that no longer matches one. On a failure
+the output shows the declared and actual sets as a diff.
+
+Exit status: 0 in sync, 1 out of sync or a malformed tree, 2 usage error.
+Needs GNU diff (for its line-format options).
+EOF
+}
+
+#-----------------------------------------------------------------------------
+die() {
+  echo "${0##*/}: $*" >&2
+  exit 1
+}
+
+#-----------------------------------------------------------------------------
+# Print the differences of every pair in the declaration format, in a
+# stable order (glob order, then the order of $files). Hunk positions are
+# left out on purpose, so an edit made to both sides elsewhere in a file
+# does not invalidate a declaration.
+actual_differences() {
+  local twin original file out
+
+  for twin in "${twins[@]}"; do
+    original=${twin%_protected}
+
+    for file in "${files[@]}"; do
+      [[ -f $original/$file ]] || die "$original/$file is missing"
+      [[ -f $twin/$file ]] || die "$twin/$file is missing"
+
+      out=$(
+        diff --unchanged-line-format='' \
+          --old-line-format='- %L' --new-line-format='+ %L' \
+          "$original/$file" "$twin/$file"
+      ) && continue
+
+      # diff exits 1 when the files differ and 2 on trouble.
+      (($? == 1)) || die "diff failed on $original/$file and $twin/$file"
+
+      printf '== %s\n%s\n' "$twin/$file" "$out"
+    done
+  done
+}
+
+#-----------------------------------------------------------------------------
+declared_differences() {
+  grep -v -e '^#' -e '^[[:space:]]*$' "$declarations" || true
+}
+
+#############################################################################
+
+case ${1:-} in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+
+  '') ;;
+
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
+
+cd "$(git rev-parse --show-toplevel)"
+
+[[ -f $declarations ]] || die "$declarations not found"
+
+shopt -s nullglob
+twins=(modules/*_protected)
+shopt -u nullglob
+
+# Zero pairs would pass vacuously, so it is an error.
+((${#twins[@]} > 0)) || die "no modules/*_protected directories found"
+
+for twin in "${twins[@]}"; do
+  [[ -d ${twin%_protected} ]] || die "$twin has no original ${twin%_protected}"
+done
+
+actual=$(actual_differences)
+declared=$(declared_differences)
+
+if [[ $actual == "$declared" ]]; then
+  echo "${#twins[@]} protected twins in sync with their originals"
+  exit 0
+fi
+
+echo "Protected twins differ from their originals other than as declared." >&2
+echo "Make the change on both sides, or declare it in $declarations." >&2
+echo >&2
+
+diff -u --label "declared ($declarations)" --label "actual (tree)" \
+  <(printf '%s\n' "$declared") <(printf '%s\n' "$actual") >&2 || true
+
+exit 1

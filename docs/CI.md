@@ -29,6 +29,7 @@ skipped in CI: it guards a local edit, and the commit already exists.
 | `trivy-config-terraform` | Terraform misconfiguration | a module allows an unsafe setting |
 | `tflint` | Terraform lint (`.tflint.hcl`) | deprecated syntax, an untyped or undocumented variable, and the like |
 | `terraform-docs-check` | module READMEs | a README is stale: run `bin/build-docs` |
+| `protected-twins-check` | each `_protected` twin's `variables.tf`, `outputs.tf` and `provider.tf` against its original's | a change reached one side only: make it on both, or declare it in `.protected-twins` (`bin/check-protected-twins --help`) |
 | `yamllint` | YAML style (`.yamllint`) | a YAML file breaks the style |
 | `markdownlint-docker` | Markdown style (`.markdownlintrc`) | a Markdown file breaks the style |
 | `actionlint-docker` | workflow syntax, expressions and `run:` shell | a workflow is malformed |
