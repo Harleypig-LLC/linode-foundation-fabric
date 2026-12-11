@@ -19,6 +19,10 @@ jobs:
   checks:
     name: checks
     runs-on: ubuntu-latest
+    # A run takes under two minutes; this bounds a hung network step
+    # (pip, curl, terraform init, an image pull) well short of the
+    # six-hour default.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,6 +58,7 @@ jobs:
   terraform:
     name: terraform
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
