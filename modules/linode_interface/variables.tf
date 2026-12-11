@@ -45,7 +45,7 @@ variable "default_route" {
 }
 
 variable "public" {
-  description = "Linode public interface. Mutually exclusive with vlan and vpc. Pass an empty object ({}) for a public interface with auto-assigned addresses."
+  description = "Linode public interface. Mutually exclusive with vlan, vpc and rdma_vpc. Pass an empty object ({}) for a public interface with auto-assigned addresses."
   type = object({
     ipv4 = optional(object({
       addresses = optional(list(object({
@@ -70,7 +70,7 @@ variable "public" {
 }
 
 variable "vlan" {
-  description = "Linode VLAN interface. Mutually exclusive with public and vpc."
+  description = "Linode VLAN interface. Mutually exclusive with public, vpc and rdma_vpc."
   type = object({
     vlan_label   = string
     ipam_address = optional(string)
@@ -89,7 +89,7 @@ variable "vlan" {
 }
 
 variable "vpc" {
-  description = "Linode VPC interface. Mutually exclusive with public and vlan."
+  description = "Linode VPC interface. Mutually exclusive with public, vlan and rdma_vpc."
   type = object({
     subnet_id = number
     ipv4 = optional(object({

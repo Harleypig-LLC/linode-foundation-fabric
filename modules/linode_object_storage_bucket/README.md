@@ -13,7 +13,7 @@ module "state_bucket" {
   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_object_storage_bucket?ref=v3.1.0"
 
   region = "us-east"
-  label  = "harleypig-terraform-state"
+  label  = "example-terraform-state"
 }
 ```
 
@@ -75,7 +75,7 @@ No modules.
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_hostname"></a> [hostname](#output\_hostname) | The hostname where this bucket can be accessed (label.region.linodeobjects.com). |
+| <a name="output_hostname"></a> [hostname](#output\_hostname) | The hostname where this bucket can be accessed. |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID of this bucket. |
 | <a name="output_label"></a> [label](#output\_label) | The label of the bucket. |
 | <a name="output_region"></a> [region](#output\_region) | The region the bucket resides in. |

@@ -14,7 +14,7 @@ output "region" {
 }
 
 output "hostname" {
-  description = "The hostname where this bucket can be accessed (label.region.linodeobjects.com)."
+  description = "The hostname where this bucket can be accessed."
   value       = linode_object_storage_bucket.this.hostname
 }
 

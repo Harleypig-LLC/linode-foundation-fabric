@@ -9,7 +9,7 @@ generate keys — supply an existing public key.
 ```hcl
 module "sshkey" {
   source  = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_sshkey?ref=v3.1.0"
-  label   = "harleypig-laptop"
+  label   = "example-laptop"
   ssh_key = chomp(file("~/.ssh/id_ed25519.pub"))
 }
 ```

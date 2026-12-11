@@ -9,6 +9,6 @@ terraform {
 module "sshkey" {
   source = "../.."
 
-  label   = "harleypig-laptop"
-  ssh_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest harleypig@example"
+  label   = "example-laptop"
+  ssh_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest user@example"
 }

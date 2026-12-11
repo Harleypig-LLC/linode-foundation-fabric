@@ -14,7 +14,7 @@ inbound unless a rule allows it) and `outbound_policy = "ACCEPT"`.
 module "web_firewall" {
   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall?ref=v3.1.0"
 
-  label   = "harleypig-com-web"
+  label   = "example-web"
   linodes = [12345] # the instance(s) to govern
 
   inbound = [
