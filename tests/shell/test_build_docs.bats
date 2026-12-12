@@ -1,8 +1,9 @@
 #!/usr/bin/env bats
 #
 # bin/build-docs against a scratch tree, with terraform-docs stubbed. The
-# stub reports version $TFDOCS_VERSION, logs each call to $CALLS, and fails
-# a call that passes --output-check when $TFDOCS_STALE is set.
+# stub reports version $TFDOCS_VERSION, logs each call to $CALLS, fails a
+# call that passes --output-check when $TFDOCS_STALE is set, and fails any
+# other call when $TFDOCS_FAIL is set.
 
 bats_require_minimum_version 1.5.0
 
@@ -17,7 +18,7 @@ setup() {
 
   export CALLS=$BATS_TEST_TMPDIR/calls
   export TFDOCS_VERSION=v0.25.1
-  export TFDOCS_STALE=''
+  export TFDOCS_STALE='' TFDOCS_FAIL=''
 
   # shellcheck disable=SC2016 # the stub expands these when it runs
   make_stub terraform-docs '
@@ -27,6 +28,7 @@ if [[ $1 == --version ]]; then
 fi
 echo "$*" >> "$CALLS"
 [[ $1 == --output-check && -n $TFDOCS_STALE ]] && exit 1
+[[ $1 != --output-check && -n $TFDOCS_FAIL ]] && exit 1
 exit 0'
 
   build_docs=$REPO_ROOT/bin/build-docs
@@ -80,8 +82,24 @@ exit 0'
   printf 'env: {}\n' > .github/workflows/ci.yml
 
   run -1 "$build_docs" --check
-  [[ $output == *'cannot read one TERRAFORM_DOCS_VERSION'* ]]
+  [[ $output == *'cannot find exactly one TERRAFORM_DOCS_VERSION'* ]]
   [[ ! -e $CALLS ]]
+}
+
+@test "a missing ci.yml is refused with exit 1 and a clear message" {
+  rm .github/workflows/ci.yml
+
+  run -1 "$build_docs" --check
+  [[ $output == *'.github/workflows/ci.yml not found'* ]]
+  [[ ! -e $CALLS ]]
+}
+
+@test "a terraform-docs failure while regenerating is not called stale" {
+  TFDOCS_FAIL=1
+
+  run -1 "$build_docs"
+  [[ $output == *'terraform-docs: failed on modules/one/'* ]]
+  [[ $output != *stale* ]]
 }
 
 @test "terraform-docs missing from PATH is refused" {
