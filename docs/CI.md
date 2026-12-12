@@ -38,13 +38,15 @@ skipped in CI: it guards a local edit, and the commit already exists.
 `actionlint-docker` pulls its image from Docker Hub, the only registry its
 project publishes to; when a pull fails there, re-run the failed job.
 
-Locally, pre-commit passes a hook only the files a commit adds or changes,
-so a commit that only deletes files under `modules/` does not run
-`protected-twins-check`. The CI run of every hook still catches it.
+Locally, pre-commit passes each hook only the files a commit adds or
+changes, so a commit that only deletes files under `modules/` does not run
+`protected-twins-check`. CI runs every hook over the whole tree, so it still
+catches the drift.
 
 After the hooks, the job runs the shell tests: the bats suites in
-`tests/shell/` (`.claude/TESTS.md`). It fails if no test file is tracked,
-since bats passes on none.
+`tests/shell/` (`.claude/TESTS.md`). bats passes a suite that has lost its
+tests, so the step first fails if a `bin/` script has no suite, or if the
+test count is below the floor set as `MIN_TESTS` in `ci.yml`.
 
 Run the same gate locally with:
 
@@ -56,9 +58,10 @@ SKIP=no-commit-to-branch pre-commit run --all-files               # checks
 ## The `terraform` job
 
 Checks formatting with `terraform fmt -check -recursive`, then runs
-`bin/test-modules`: for each directory under `modules/` and `examples/`,
-`terraform init`, `terraform validate` and `terraform test`. The tests are plan-only under a
-mock provider; [`.claude/TESTS.md`](../.claude/TESTS.md) describes them.
+`bin/test-modules`, which runs `terraform init`, `terraform validate` and
+`terraform test` in each directory under `modules/` and `examples/`. The
+tests are plan-only under a mock provider;
+[`.claude/TESTS.md`](../.claude/TESTS.md) describes them.
 
 A failure means one of these:
 

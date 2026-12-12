@@ -72,10 +72,10 @@ downloads the provider schema).
 - **terraform-docs** generates each module's README via `bin/build-docs`
   (config: `.terraform-docs.yml`), the single code path for both the
   regenerate hook and the `terraform-docs-check` gate (`bin/build-docs
-  --check`), so they cannot drift. A module keeps hand-written prose around the
-  generated block. It refuses any `terraform-docs` but the version CI pins
-  (`TERRAFORM_DOCS_VERSION` in `.github/workflows/ci.yml`), since another
-  version renders every README differently.
+  --check`), so they cannot drift. A module keeps hand-written prose around
+  the generated block. `bin/build-docs` refuses any `terraform-docs` but the
+  version CI pins (`TERRAFORM_DOCS_VERSION` in `.github/workflows/ci.yml`),
+  since another version renders every README differently.
 
 ## Versioning & tagging
 

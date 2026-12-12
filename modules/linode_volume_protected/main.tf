@@ -6,9 +6,9 @@
 # volume recreated along with its server); this variant is for a volume
 # holding data that cannot be replaced.
 #
-# Keep every other .tf file (variables.tf, outputs.tf, provider.tf) in sync
-# with ../linode_volume; only this file (the lifecycle block) is meant to
-# differ. bin/check-protected-twins enforces it.
+# Keep every other .tf file (variables.tf, outputs.tf, provider.tf and any
+# other) in sync with ../linode_volume; only this file (the lifecycle block)
+# is meant to differ. bin/check-protected-twins enforces it.
 resource "linode_volume" "this" {
   label      = var.label
   size       = var.size

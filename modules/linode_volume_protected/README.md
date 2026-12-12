@@ -8,16 +8,17 @@ would.
 
 Use it for volumes holding irreplaceable data (e.g. `example-data`).
 The base module stays destroyable for volumes that are recreated with their
-server (`servers/` `server_volumes`).
+server.
 
 ## Why a separate module
 
 Terraform requires the `prevent_destroy` meta-argument to be a **literal** —
 it cannot be set from a variable — so a single shared module cannot toggle
 protection per instance. A distinct module is the only way to express "this
-volume is protected, that one is not". Keep `variables.tf`, `outputs.tf`, and
-`provider.tf` byte-identical to `../linode_volume` (a `diff` should be empty);
-only `main.tf` is meant to differ.
+volume is protected, that one is not". Every other `.tf` file
+(`variables.tf`, `outputs.tf`, `provider.tf` and any other) is kept
+identical to `../linode_volume`'s; only `main.tf` is meant to differ.
+`bin/check-protected-twins` enforces it.
 
 ## Protecting an existing volume (state move)
 

@@ -31,8 +31,8 @@ composition, so the modules keep fitting together.
 terraform -chdir=modules/linode_volume init
 terraform -chdir=modules/linode_volume test
 
-# All modules and composed examples, as CI runs them. It also fails a
-# directory with no tests, or whose tests ran none:
+# All modules and composed examples, as CI runs them. bin/test-modules also
+# fails a directory with no tests, or whose tests ran none:
 bin/test-modules
 
 # Or only the directories named:
@@ -53,7 +53,9 @@ script, with shared helpers in `tests/helpers/`:
 Each test builds a scratch git repository in bats' own temporary directory,
 so nothing touches the working tree. `terraform` and `terraform-docs` are
 stubbed on `PATH`; the protected-twins suite needs GNU diff and the
-`en_US.UTF-8` locale. CI's `checks` job runs them:
+`en_US.UTF-8` locale. CI's `checks` job runs them, after checking that each
+`bin/` script has a suite and that the test count has not fallen below
+`MIN_TESTS` in `ci.yml`:
 
 ```sh
 bats tests/shell/test_*.bats

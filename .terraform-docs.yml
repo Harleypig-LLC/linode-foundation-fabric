@@ -1,8 +1,7 @@
-# terraform-docs config for the reusable MODULES under modules/. These are meant
-# to be consumed, so their README shows the full Inputs/Outputs/Resources tables
-# (all sections, the default). The root working configs (domains/, servers/,
-# volumes/) use the repo-root .terraform-docs.yml instead (Modules section only).
-# bin/build-docs selects the right config per directory.
+# terraform-docs config for the reusable modules under modules/. They are
+# meant to be consumed, so each README shows the full Inputs, Outputs and
+# Resources tables (all sections, the default). bin/build-docs runs
+# terraform-docs with this config once per module; it is the only config.
 #
 # Not recursive: modules/ holds flat, sibling modules (not a main module with a
 # modules/ subdir). bin/build-docs invokes terraform-docs once per module, so
