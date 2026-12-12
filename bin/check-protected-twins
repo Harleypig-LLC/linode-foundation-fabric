@@ -26,20 +26,21 @@ Usage: ${0##*/} [-h|--help]
 Check that each protected twin module matches its original.
 
 Pairs are derived from the tree: every modules/<name>_protected beside a
-modules/<name>. For each pair, every .tf file in the module directory except
-$exempt must exist on both sides and be identical, except for the
+modules/<name>. For each pair, every .tf file in the module directory but
+$exempt must exist on both sides and be identical, apart from the
 differences declared in $declarations at the repository root.
-${required[*]} are required. Neither side's $exempt may declare a
-variable or output block, since those belong in the compared files.
+variables.tf, outputs.tf and provider.tf are required. Neither side's
+$exempt may declare a variable or output block, since those belong in
+the compared files. .tf.json files are not compared.
 
 A declaration is a '== <twin>/<file>' line followed by the lines that
 differ, as the original has them ('- <line>') and as the twin has them
-('+ <line>'). Files are listed in twin order, then ${required[*]},
-then any other .tf file, all in C-locale order. Blank lines and lines
-starting with '#' are ignored. The declared set must match the tree
-exactly, so an undeclared difference fails, and so does a declaration the
-tree no longer has. On a failure the output shows the declared and actual
-sets as a diff.
+('+ <line>'). Declarations are ordered by twin, then variables.tf,
+outputs.tf, provider.tf, then any other .tf file, all in C-locale order.
+Blank lines and lines starting with '#' are ignored. The declared set
+must match the tree exactly, so an undeclared difference fails, and so
+does a declaration the tree no longer has. On a failure the output shows
+the declared and actual sets as a diff.
 
 Exit status: 0 in sync, 1 out of sync or a malformed tree, 2 usage error.
 Needs GNU diff (for its line-format options).
@@ -88,7 +89,9 @@ check_exempt() {
 
     [[ -f $file ]] || continue
 
-    if grep -Eq '^[[:space:]]*(variable|output)[[:space:]]' "$file"; then
+    # Top-level blocks start in column 0 once terraform fmt has run, and a
+    # label is quoted or bare; an indented 'output = ...' is an attribute.
+    if grep -Eq '^(variable|output)[[:space:]]+["[:alpha:]_]' "$file"; then
       die "$file declares a variable or output block;" \
         "move it to variables.tf or outputs.tf"
     fi
@@ -166,6 +169,11 @@ print_set() {
 }
 
 #############################################################################
+
+if (($# > 1)); then
+  usage >&2
+  exit 2
+fi
 
 case ${1:-} in
   -h | --help)

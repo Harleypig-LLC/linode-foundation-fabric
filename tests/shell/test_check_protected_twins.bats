@@ -45,6 +45,14 @@ setup() {
   [[ $output == Usage:* ]]
 }
 
+@test "--help with another argument exits 2" {
+  run -2 "$check" --help extra
+}
+
+@test "an empty argument with another argument exits 2" {
+  run -2 "$check" '' extra
+}
+
 @test "a line added to a twin's variables.tf fails, naming file and line" {
   echo '# drift' >> modules/vol_protected/variables.tf
 
@@ -165,6 +173,20 @@ EOF
 
   run -1 "$check"
   [[ $output == *'modules/vol_protected/main.tf declares a variable'* ]]
+}
+
+@test "a bare-label variable block in main.tf fails" {
+  printf 'variable extra {}\n' >> modules/vol_protected/main.tf
+
+  run -1 "$check"
+  [[ $output == *'modules/vol_protected/main.tf declares a variable'* ]]
+}
+
+@test "a local named output or variable in main.tf passes" {
+  printf 'locals {\n  output   = "x"\n  variable = "y"\n}\n' \
+    | tee -a modules/vol/main.tf >> modules/vol_protected/main.tf
+
+  run -0 "$check"
 }
 
 @test "a .tf file on one side only fails" {
