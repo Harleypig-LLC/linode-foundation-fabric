@@ -71,13 +71,24 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends bats
       - name: Shell tests (bats)
-        # bats exits 0 on a directory with no test files, so refuse one
-        # where the test files have gone missing.
+        # bats passes a suite that has lost its tests, so refuse a bin/
+        # script with no suite, or a total below the floor. Raise the
+        # floor when tests are added; lower it only with a reason.
+        env:
+          MIN_TESTS: "54"
         run: |
           set -euo pipefail
-          n=$(git ls-files 'tests/shell/test_*.bats' | wc -l)
-          if (( n == 0 )); then
-            echo "::error::no tests/shell/test_*.bats files tracked"
+          for script in bin/*; do
+            name=${script#bin/}
+            suite=tests/shell/test_${name//-/_}.bats
+            if [[ ! -f $suite ]]; then
+              echo "::error::$script has no suite at $suite"
+              exit 1
+            fi
+          done
+          n=$(bats --count tests/shell/test_*.bats)
+          if (( n < MIN_TESTS )); then
+            echo "::error::$n shell tests, below the floor of $MIN_TESTS"
             exit 1
           fi
           bats tests/shell/test_*.bats
