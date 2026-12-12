@@ -223,7 +223,7 @@ run "rejects_two_interface_kinds" {
     firewall_id = 1001
     vpc = {
       subnet_id = 42
-    } # alongside the default public = {}
+    } # alongside public = {} from this file's variables block
   }
 
   expect_failures = [var.public]

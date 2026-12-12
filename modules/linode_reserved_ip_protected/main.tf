@@ -4,9 +4,9 @@
 # variable cannot drive it, so one shared module cannot toggle protection per
 # instance.
 #
-# Keep variables.tf / outputs.tf / provider.tf in sync with
-# ../linode_reserved_ip; only this file (the lifecycle block) is meant to
-# differ.
+# Keep every other .tf file (variables.tf, outputs.tf, provider.tf and any
+# other) in sync with ../linode_reserved_ip; only this file (the lifecycle
+# block) is meant to differ. bin/check-protected-twins enforces it.
 resource "linode_reserved_ip" "this" {
   region = var.region
   tags   = var.tags

@@ -3,13 +3,15 @@
 # and `ignore_changes` must be literals in the resource block; a variable
 # cannot drive them and a module call cannot carry them.
 #
-# Keep variables.tf / outputs.tf / provider.tf in sync with
-# ../linode_instance_disk; only this file (the lifecycle block) is meant to
-# differ.
-# The provider ties these three to image (AlsoRequires), so a swap or raw disk
-# fails to plan if they are sent at all. They keep their [] and {} defaults
-# rather than defaulting to null, because each is RequiresReplace: a disk
-# created under those defaults holds them in state, and a null would erase it.
+# Keep every other .tf file (variables.tf, outputs.tf, provider.tf and any
+# other) in sync with ../linode_instance_disk; only this file (the lifecycle
+# block) is meant to differ. bin/check-protected-twins enforces it.
+
+# The provider ties authorized_keys, authorized_users and stackscript_data to
+# image (AlsoRequires), so a swap or raw disk fails to plan if they are sent
+# at all. They keep their [] and {} defaults rather than defaulting to null,
+# because each is RequiresReplace: a disk created under those defaults holds
+# them in state, and a null would erase it.
 locals {
   authorized_keys  = var.image != null ? var.authorized_keys : null
   authorized_users = var.image != null ? var.authorized_users : null

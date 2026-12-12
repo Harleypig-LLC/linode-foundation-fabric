@@ -7,14 +7,14 @@ mock_provider "linode" {}
 
 variables {
   region = "us-east"
-  label  = "harleypig-terraform-state"
+  label  = "example-terraform-state"
 }
 
 run "valid_bucket_plans" {
   command = plan
 
   assert {
-    condition     = linode_object_storage_bucket.this.label == "harleypig-terraform-state"
+    condition     = linode_object_storage_bucket.this.label == "example-terraform-state"
     error_message = "planned bucket label should match the input"
   }
 }

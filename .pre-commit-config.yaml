@@ -30,10 +30,11 @@ repos:
       # The two images below are pinned by tag and digest. Dependabot's
       # pre-commit ecosystem does not read local hooks, so bump them by hand.
       # trivy config — terraform misconfiguration scan (Docker image, static).
+      # Pulled from the trivy project's own GitHub registry, not Docker Hub.
       - id: trivy-config-terraform
         name: trivy config — terraform misconfig (docker)
         language: docker_image
-        entry: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 config --quiet --misconfig-scanners terraform .
+        entry: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 config --quiet --misconfig-scanners terraform .
         files: \.tf$
         pass_filenames: false
       # tflint catches what terraform validate can't (deprecated syntax,
@@ -53,11 +54,11 @@ repos:
         name: terraform-docs READMEs up to date
         language: script
         entry: bin/build-docs --check
-        files: (\.tf|\.terraform-docs\.yml)$
+        files: (\.tf|\.terraform-docs\.yml|^bin/build-docs|^\.github/workflows/ci\.yml)$
         pass_filenames: false
-      # Each modules/<name>_protected twin keeps variables.tf, outputs.tf and
-      # provider.tf identical to modules/<name>'s, except for the
-      # differences declared in .protected-twins. Non-modifying.
+      # Each modules/<name>_protected twin keeps every .tf file but main.tf
+      # identical to modules/<name>'s, except for the differences declared
+      # in .protected-twins. Non-modifying.
       - id: protected-twins-check
         name: protected twins match their originals
         language: script

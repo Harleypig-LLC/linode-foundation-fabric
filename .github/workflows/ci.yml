@@ -18,9 +18,10 @@ env:
   # Tracks the newest Terraform 1.x: setup-terraform installs the latest
   # release satisfying the constraint. The modules' floor is >= 1.11.
   TERRAFORM_VERSION: "<2.0.0"
-  # Neither is a Dependabot ecosystem here; bump both by hand. The checksum
-  # is the linux-amd64 line of the release's
-  # terraform-docs-v<version>.sha256sum asset.
+  # None of these three is a Dependabot ecosystem here; bump each by hand.
+  # The checksum is the linux-amd64 line of the release's
+  # terraform-docs-v<version>.sha256sum asset. bin/build-docs reads
+  # TERRAFORM_DOCS_VERSION from here and refuses any other version.
   TERRAFORM_DOCS_VERSION: "0.25.1"
   TERRAFORM_DOCS_SHA256: "246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76"
   PRE_COMMIT_VERSION: "4.7.0"
@@ -65,6 +66,32 @@ jobs:
         # that action bundles actions/cache@v4, whose Node 20 runtime triggers
         # a deprecation warning. The hook environments are cheap to rebuild.
         run: pre-commit run --all-files --show-diff-on-failure
+      - name: Install bats
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends bats
+      - name: Shell tests (bats)
+        # bats passes a suite that has lost its tests, so refuse a bin/
+        # script with no suite, or a total below the floor. Raise the
+        # floor when tests are added; lower it only with a reason.
+        env:
+          MIN_TESTS: "54"
+        run: |
+          set -euo pipefail
+          for script in bin/*; do
+            name=${script#bin/}
+            suite=tests/shell/test_${name//-/_}.bats
+            if [[ ! -f $suite ]]; then
+              echo "::error::$script has no suite at $suite"
+              exit 1
+            fi
+          done
+          n=$(bats --count tests/shell/test_*.bats)
+          if (( n < MIN_TESTS )); then
+            echo "::error::$n shell tests, below the floor of $MIN_TESTS"
+            exit 1
+          fi
+          bats tests/shell/test_*.bats
 
   terraform:
     name: terraform
@@ -84,25 +111,6 @@ jobs:
       - name: fmt check
         run: terraform fmt -check -recursive modules/ examples/
       - name: validate + test each module and composed example
-        # terraform test exits 0 on "0 passed", so a directory whose tests
-        # went missing would stay green: refuse one with no test file, and
-        # one whose run reports no test passed.
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          for m in modules/*/ examples/*/; do
-            echo "::group::$m"
-            tests=("$m"tests/*.tftest.hcl)
-            if (( ${#tests[@]} == 0 )); then
-              echo "::error::$m has no tests/*.tftest.hcl"
-              exit 1
-            fi
-            terraform -chdir="$m" init -input=false
-            terraform -chdir="$m" validate
-            terraform -chdir="$m" test -no-color | tee "$RUNNER_TEMP/test.log"
-            if ! grep -Eq '^Success! [1-9][0-9]* passed' "$RUNNER_TEMP/test.log"; then
-              echo "::error::$m ran no tests"
-              exit 1
-            fi
-            echo "::endgroup::"
-          done
+        # bin/test-modules also refuses a directory with no tests, or whose
+        # tests ran none: terraform test itself passes on zero tests.
+        run: bin/test-modules

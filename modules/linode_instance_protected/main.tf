@@ -5,10 +5,10 @@
 # block; a variable cannot drive them and a module call cannot carry them, so
 # one shared module cannot toggle protection per instance.
 #
-# Keep variables.tf / outputs.tf / provider.tf in sync with ../linode_instance;
-# only this file (the lifecycle block) and the variable descriptions declared
-# in .protected-twins are meant to differ. bin/check-protected-twins enforces
-# it.
+# Keep every other .tf file (variables.tf, outputs.tf, provider.tf and any
+# other) in sync with ../linode_instance; only this file (the lifecycle block)
+# and the variable descriptions declared in .protected-twins are meant to
+# differ. bin/check-protected-twins enforces it.
 locals {
   # An empty set is sent as null: [] reads as a change from the instance's
   # current addresses and, ipv4 being ForceNew, would replace it.

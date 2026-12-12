@@ -5,15 +5,15 @@
 mock_provider "linode" {}
 
 variables {
-  label   = "harleypig-laptop"
-  ssh_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest harleypig@example"
+  label   = "example-laptop"
+  ssh_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest user@example"
 }
 
 run "valid_sshkey_plans" {
   command = plan
 
   assert {
-    condition     = linode_sshkey.this.label == "harleypig-laptop"
+    condition     = linode_sshkey.this.label == "example-laptop"
     error_message = "planned label should match the input"
   }
 }

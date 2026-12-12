@@ -6,26 +6,26 @@ difference is a `lifecycle { prevent_destroy = true }` guard on the volume, so
 Terraform **refuses to destroy or replace it** and errors on any plan that
 would.
 
-Use it for volumes holding irreplaceable data (e.g. `harleypig-com-data`).
+Use it for volumes holding irreplaceable data (e.g. `example-data`).
 The base module stays destroyable for volumes that are recreated with their
-server (`servers/` `server_volumes`).
+server.
 
 ## Why a separate module
 
 Terraform requires the `prevent_destroy` meta-argument to be a **literal** —
 it cannot be set from a variable — so a single shared module cannot toggle
 protection per instance. A distinct module is the only way to express "this
-volume is protected, that one is not". Keep `variables.tf`, `outputs.tf`, and
-`provider.tf` byte-identical to `../linode_volume` (a `diff` should be empty);
-only `main.tf` is meant to differ.
+volume is protected, that one is not". Every other `.tf` file
+(`variables.tf`, `outputs.tf`, `provider.tf` and any other) is kept
+identical to `../linode_volume`'s; only `main.tf` is meant to differ.
+`bin/check-protected-twins` enforces it.
 
 ## Protecting an existing volume (state move)
 
 Routing a volume that already exists in state to this module changes its
 resource address (`module.<x>[...]` → `module.<protected>[...]`), which
 Terraform would otherwise read as destroy-and-recreate. Add a `moved` block in
-the consuming config so the state address is updated in place — see
-`volumes/main.tf` for the `harleypig-com-data` example. Confirm with
+the consuming config so the state address is updated in place. Confirm with
 `terraform plan` that the result is a move with **0 to destroy** before
 applying.
 

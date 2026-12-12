@@ -10,5 +10,5 @@ module "object_storage_bucket" {
   source = "../.."
 
   region = "us-east"
-  label  = "harleypig-terraform-state"
+  label  = "example-terraform-state"
 }

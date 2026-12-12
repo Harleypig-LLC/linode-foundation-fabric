@@ -7,26 +7,105 @@
 # antonbabenko terraform_docs hook, which ignores it), so the generated block
 # carries the markdownlint capture/disable/restore wrapper.
 #
-# Usage:
-#   bin/build-docs            # regenerate every module README in place
-#   bin/build-docs --check    # fail if any README is stale (no writes)
-#
-# Uses a locally installed terraform-docs (see .claude/CONVENTIONS.md).
+# Uses a locally installed terraform-docs (see .claude/CONVENTIONS.md), and
+# refuses any version but the one CI pins.
 
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+# CI's TERRAFORM_DOCS_VERSION is the one pin; this script reads it there.
+pin_file=.github/workflows/ci.yml
+
+#-----------------------------------------------------------------------------
+usage() {
+  cat << EOF
+Usage: ${0##*/} [-h|--help] [--check]
+
+Regenerate every module's README with terraform-docs, in place.
+
+  --check     write nothing; fail if any README is stale
+  -h, --help  show this help
+
+terraform-docs must be the version pinned as TERRAFORM_DOCS_VERSION
+in $pin_file. Another version renders the READMEs
+differently: --check would report every one stale, and a regenerate
+would rewrite them all.
+
+Exit status: 0 success; 1 a stale README, a terraform-docs failure, or
+the wrong or no terraform-docs; 2 usage error.
+EOF
+}
+
+#-----------------------------------------------------------------------------
+die() {
+  echo "${0##*/}: $*" >&2
+  exit 1
+}
+
+#-----------------------------------------------------------------------------
+# terraform-docs --version prints "terraform-docs version v0.25.1 ...".
+check_version() {
+  local pinned found
+
+  [[ -f $pin_file ]] || die "$pin_file not found; it holds the version pin"
+
+  pinned=$(
+    sed -n 's/^ *TERRAFORM_DOCS_VERSION: *"\([^"]*\)".*$/\1/p' "$pin_file"
+  )
+
+  [[ $pinned =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+    || die "cannot find exactly one TERRAFORM_DOCS_VERSION in $pin_file"
+
+  command -v terraform-docs > /dev/null \
+    || die "terraform-docs not found; install $pinned"
+
+  found=$(terraform-docs --version | awk '{ print $3 }')
+  found=${found#v}
+
+  [[ $found == "$pinned" ]] \
+    || die "terraform-docs is $found; $pin_file pins $pinned. Install" \
+      "$pinned and run this again."
+}
+
+#############################################################################
 
 check=""
-if [[ "${1:-}" == "--check" ]]; then
-  check="--output-check"
+
+case ${1:-} in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+
+  --check) check="--output-check" ;;
+
+  '') ;;
+
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
+
+if (($# > 1)); then
+  usage >&2
+  exit 2
 fi
+
+cd "$(git rev-parse --show-toplevel)"
+
+check_version
 
 rc=0
 
 for module in modules/*/; do
   if ! terraform-docs $check -c .terraform-docs.yml "$module" >/dev/null; then
-    echo "terraform-docs: $module README is stale (run: bin/build-docs)" >&2
+    if [[ -n $check ]]; then
+      echo "terraform-docs: $module README is stale (run: bin/build-docs)" >&2
+
+    else
+      echo "terraform-docs: failed on $module" >&2
+    fi
+
     rc=1
   fi
 done

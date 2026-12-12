@@ -89,9 +89,9 @@ module "data_volume" {
 
 ## Development
 
-Modules are plan-tested with Terraform's native test framework, credential-free
-(`mock_provider`, `command = plan`). `terraform init` fetches the provider
-schema from the Registry (no Linode token):
+Modules are plan-tested with Terraform's native test framework,
+credential-free (`mock_provider`, `command = plan`). `terraform init` fetches
+the provider schema from the Registry (no Linode token):
 
 ```sh
 terraform -chdir=modules/linode_volume init

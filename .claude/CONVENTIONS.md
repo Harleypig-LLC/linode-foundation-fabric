@@ -15,8 +15,8 @@ resource.
 ## Relationship to consumers
 
 - A root configuration **consumes** this library by pinned git ref
-  (`?ref=vX.Y.Z`): its configs `source` these modules and bump the ref to adopt
-  a new release.
+  (`?ref=vX.Y.Z`): its configs `source` these modules and bump the ref to
+  adopt a new release.
 - **The provider is HashiCorp/Linode's** (`linode/linode`, on the Registry) —
   there is no first-party provider repo for this library.
 
@@ -40,23 +40,23 @@ mixing the two across the library is deliberate, not drift. The two bullets
 below say when each one fits.
 
 - **Factory** (`linode_domain`, `linode_domain_record`, `linode_rdns`) — the
-  module takes a `map(object({...}))` and `for_each`es the resource internally,
-  so one module instance manages many; outputs are maps keyed by the input key.
-  Right for **bulk-collection** resources (a zone's records) with no
-  cross-module interdependency. The caller passes the whole map and does **not**
-  `for_each` the module.
+  module takes a `map(object({...}))` and `for_each`es the resource
+  internally, so one module instance manages many; outputs are maps keyed by
+  the input key. Right for **bulk-collection** resources (a zone's records)
+  with no cross-module interdependency. The caller passes the whole map and
+  does **not** `for_each` the module.
 - **Single-resource** (everything else — `linode_instance`, `linode_volume`,
   `linode_firewall`, …) — the module manages **one** resource with scalar/list
-  inputs (lists being that resource's own sub-blocks: rules, devices, tags) and
-  **scalar outputs**. The **caller** composes with its own `for_each`
-  (`module.servers["web"].instance_id`) and cross-references the scalar outputs
-  between calls. Preferred when the resource has rich interdependencies or is
-  composed with sibling resources.
+  inputs (lists being that resource's own sub-blocks: rules, devices, tags)
+  and **scalar outputs**. The **caller** composes with its own `for_each`
+  (`module.servers["web"].instance_id`) and cross-references the scalar
+  outputs between calls. Preferred when the resource has rich
+  interdependencies or is composed with sibling resources.
 
-**Each module carries its own `provider.tf`** (a copy of the root `provider.tf`
-template: `required_version` + the pinned `linode` provider), so a module stays
-self-contained when sourced by ref. `README.md.template` is the scaffold for a
-new module.
+**Each module carries its own `provider.tf`** (a copy of the root
+`provider.tf` template: `required_version` + the pinned `linode` provider), so
+a module stays self-contained when sourced by ref. `README.md.template` is the
+scaffold for a new module.
 
 ## Toolchain — real Terraform + the Registry provider
 
@@ -72,16 +72,19 @@ downloads the provider schema).
 - **terraform-docs** generates each module's README via `bin/build-docs`
   (config: `.terraform-docs.yml`), the single code path for both the
   regenerate hook and the `terraform-docs-check` gate (`bin/build-docs
-  --check`), so they cannot drift. A module keeps hand-written prose around the
-  generated block.
+  --check`), so they cannot drift. A module keeps hand-written prose around
+  the generated block. `bin/build-docs` refuses any `terraform-docs` but the
+  version CI pins (`TERRAFORM_DOCS_VERSION` in `.github/workflows/ci.yml`),
+  since another version renders every README differently.
 
 ## Versioning & tagging
 
 The library versions as **one unit** — a single semver `vMAJOR.MINOR.PATCH`
-covers all modules. `v0.y.z` is alpha (breakage expected, loose `y.z`); the
-`0 → 1` jump declares it stable, after which a breaking module-interface change
+covers all modules. `v0.y.z` is alpha (breakage expected, loose `y.z`); the `0
+→ 1` jump declares it stable, after which a breaking module-interface change
 requires a major bump. Tags are **annotated**, cut at the merge commit on
-`master` (the **release-tag** skill). A consumer pins a module by `?ref=vX.Y.Z`.
+`master` (the **release-tag** skill). A consumer pins a module by
+`?ref=vX.Y.Z`.
 
 ## Team-managed delegation
 
@@ -108,7 +111,7 @@ N/A. For the Terraform stack, qa-check composes **terraform-review**.
 | 3 | Type-check | **N/A** | HCL. |
 | 4 | Code smell | **Off** | `arch-review` ad hoc. |
 | 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. |
-| 6 | Tests | **Active** | Plan-only `.tftest.hcl` per module (`mock_provider`, credential-free). See `TESTS.md`. |
+| 6 | Tests | **Active** | Plan-only `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules`; bats suites for the `bin/` scripts. See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root configuration owns real-infra testing. |
 | 9 | Compatibility | **N/A** | Single provider. |
