@@ -5,15 +5,15 @@ test per bug); this file records what exists here and how to run it.
 
 ## Terraform tests: credential-free, plan-only
 
-Every module has `tests/*.tftest.hcl` using Terraform's native `terraform test`
-framework, **plan-only** (`command = plan`) with `mock_provider "linode" {}`.
-This needs **no Linode credentials** and creates **no real infrastructure** —
-it is what gates `master`. Real-infrastructure testing is the consuming root
-configuration's job, not this library's.
+Every module has `tests/*.tftest.hcl` using Terraform's native `terraform
+test` framework, **plan-only** (`command = plan`) with `mock_provider "linode"
+{}`. This needs **no Linode credentials** and creates **no real
+infrastructure** — it is what gates `master`. Real-infrastructure testing is
+the consuming root configuration's job, not this library's.
 
 `terraform init` fetches the `linode/linode` provider schema from the Registry
-(no token — a plain provider download). `mock_provider` then supplies behavior,
-and `command = plan` never creates resources.
+(no token — a plain provider download). `mock_provider` then supplies
+behavior, and `command = plan` never creates resources.
 
 ## What is tested
 
