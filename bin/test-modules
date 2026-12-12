@@ -71,7 +71,7 @@ refuse() {
 
 #-----------------------------------------------------------------------------
 test_dir() {
-  local dir=$1 out rc=0
+  local dir=$1 rc=0
   local -a tests
 
   group "$dir"
@@ -83,15 +83,14 @@ test_dir() {
   terraform -chdir="$dir" init -input=false || refuse "$dir: init failed"
   terraform -chdir="$dir" validate || refuse "$dir: validate failed"
 
-  # Captured for the summary check, then printed. tee /dev/stderr would
-  # reopen stderr, truncating it when it is a file.
-  out=$(terraform -chdir="$dir" test -no-color 2>&1) || rc=$?
-
-  printf '%s\n' "$out"
+  # Streamed as it runs, so a hung or interrupted run keeps its output, and
+  # kept in $log for the summary check. tee /dev/stderr is no substitute:
+  # it reopens stderr, truncating it when it is a file.
+  terraform -chdir="$dir" test -no-color 2>&1 | tee "$log" || rc=$?
 
   ((rc == 0)) || refuse "$dir: test failed"
 
-  grep -Eq '^Success! [1-9][0-9]* passed' <<< "$out" \
+  grep -Eq '^Success! [1-9][0-9]* passed' "$log" \
     || refuse "$dir ran no tests"
 
   endgroup
@@ -104,14 +103,21 @@ case ${1:-} in
     usage
     exit 0
     ;;
-
-  -*)
-    usage >&2
-    exit 2
-    ;;
 esac
 
+for arg in "$@"; do
+  if [[ $arg == -* ]]; then
+    usage >&2
+    exit 2
+  fi
+done
+
 cd "$(git rev-parse --show-toplevel)"
+
+log=$(mktemp)
+
+# bash runs the EXIT trap on SIGINT and SIGTERM too.
+trap 'rm -f "$log"' EXIT
 
 shopt -s nullglob
 
