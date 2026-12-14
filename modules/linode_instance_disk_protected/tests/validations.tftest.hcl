@@ -3,7 +3,16 @@
 # config so no Linode token is needed. Run:
 # terraform -chdir=modules/linode_instance_disk_protected test
 
-mock_provider "linode" {}
+# The id output converts the disk's id to a number. OpenTofu's mock fills a
+# computed string with random letters at plan time, which cannot convert;
+# Terraform leaves it unknown at plan. A numeric default serves both.
+mock_provider "linode" {
+  mock_resource "linode_instance_disk" {
+    defaults = {
+      id = "789"
+    }
+  }
+}
 
 variables {
   linode_id = 123

@@ -15,13 +15,7 @@
 # prevent_destroy (observed on 1.14.0 and 1.15.9), so no cleanup override is
 # needed; skip_cleanup is experimental-only.
 
-mock_provider "linode" {
-  mock_resource "linode_instance" {
-    defaults = {
-      ipv4 = ["198.51.100.10"]
-    }
-  }
-}
+mock_provider "linode" {}
 
 variables {
   region           = "us-central"
@@ -36,8 +30,18 @@ variables {
   network_helper   = false
 }
 
+# The address is supplied on create only, not as a mock default: OpenTofu
+# refuses a mock default for an attribute the plan already holds a value for,
+# which every later run does once ignore_changes keeps the address in state.
 run "create" {
   command = apply
+
+  override_resource {
+    target = linode_instance.instance
+    values = {
+      ipv4 = ["198.51.100.10"]
+    }
+  }
 }
 
 run "user_data_change_plans_no_change" {

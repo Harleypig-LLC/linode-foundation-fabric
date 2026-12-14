@@ -108,6 +108,32 @@ run "example_linode_interfaces_plans" {
   module {
     source = "./examples/linode_interfaces"
   }
+
+  # A mocked computed id is a random string, which the numeric ID inputs
+  # downstream cannot take, so each id read across modules is numeric here.
+  override_resource {
+    target          = module.instance.linode_instance.instance
+    override_during = plan
+    values = {
+      id = "2002"
+    }
+  }
+
+  override_resource {
+    target          = module.firewall.linode_firewall.this
+    override_during = plan
+    values = {
+      id = "1001"
+    }
+  }
+
+  override_resource {
+    target          = module.boot_disk.linode_instance_disk.this
+    override_during = plan
+    values = {
+      id = "3003"
+    }
+  }
 }
 
 # The API reserves the instance's firewall_id for legacy configuration
