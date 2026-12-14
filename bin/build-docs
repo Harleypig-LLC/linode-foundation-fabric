@@ -98,7 +98,7 @@ check_version
 rc=0
 
 for module in modules/*/; do
-  if ! terraform-docs $check -c .terraform-docs.yml "$module" >/dev/null; then
+  if ! terraform-docs $check -c .terraform-docs.yml "$module" > /dev/null; then
     if [[ -n $check ]]; then
       echo "terraform-docs: $module README is stale (run: bin/build-docs)" >&2
 
