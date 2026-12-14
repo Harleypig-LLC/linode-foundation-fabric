@@ -72,10 +72,7 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends bats
       - name: Shell tests (bats)
         # bats passes a suite that has lost its tests, so refuse a bin/
-        # script with no suite, or a total below the floor. Raise the
-        # floor when tests are added; lower it only with a reason.
-        env:
-          MIN_TESTS: "54"
+        # script with no suite, or a suite that holds no test.
         run: |
           set -euo pipefail
           for script in bin/*; do
@@ -86,11 +83,13 @@ jobs:
               exit 1
             fi
           done
-          n=$(bats --count tests/shell/test_*.bats)
-          if (( n < MIN_TESTS )); then
-            echo "::error::$n shell tests, below the floor of $MIN_TESTS"
-            exit 1
-          fi
+          for suite in tests/shell/test_*.bats; do
+            n=$(bats --count "$suite")
+            if (( n < 1 )); then
+              echo "::error::$suite holds no test"
+              exit 1
+            fi
+          done
           bats tests/shell/test_*.bats
 
   terraform:

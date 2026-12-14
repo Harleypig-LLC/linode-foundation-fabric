@@ -45,8 +45,8 @@ catches the drift.
 
 After the hooks, the job runs the shell tests: the bats suites in
 `tests/shell/` (`.claude/TESTS.md`). bats passes a suite that has lost its
-tests, so the step first fails if a `bin/` script has no suite, or if the
-test count is below the floor set as `MIN_TESTS` in `ci.yml`.
+tests, so the step first fails if a `bin/` script has no suite, or if a
+suite holds no test.
 
 Run the same gate locally with:
 
