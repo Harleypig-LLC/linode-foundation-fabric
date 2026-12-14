@@ -1,9 +1,10 @@
 # Continuous integration
 
 CI is one GitHub Actions workflow, `.github/workflows/ci.yml`. It runs on
-every pull request and on every push to `master`, and both of its jobs are
-required checks on `master`. Neither job needs a Linode token: nothing here
-creates real infrastructure.
+every pull request and on every push to `master`. Its `checks` and
+`terraform` jobs are required checks on `master`; the `opentofu` job is not
+yet. No job needs a Linode token: nothing here creates real
+infrastructure.
 
 A newer push to a pull request cancels the run still going on an older one.
 A push to `master` is never cancelled. Each job stops after 15 minutes; a
@@ -75,6 +76,26 @@ A failure means one of these:
 - **has no tests/\*.tftest.hcl** or **ran no tests** — a directory has no
   test file, or its tests ran nothing. `terraform test` itself passes on
   zero tests, so `bin/test-modules` refuses such a directory.
+- **has no NAME.tftest.hcl beside it** or **declare different runs** — an
+  OpenTofu twin (`NAME.tofutest.hcl`) has lost its Terraform file, or the
+  two no longer declare the same runs in the same order. Change both.
+
+## The `opentofu` job
+
+The same loop under OpenTofu, at the exact release `TOFU_VERSION` pins in
+`ci.yml` (1.13.11), installed by `opentofu/setup-opentofu`. It checks
+formatting with `tofu fmt -check -recursive`, which also reads the
+`.tofutest.hcl` files `terraform fmt` skips, then runs
+`TEST_MODULES_BIN=tofu bin/test-modules`. Its failures read as the
+`terraform` job's do, with `tofu` in place of `terraform`; `init` fetches
+the provider from the OpenTofu registry instead.
+
+Its teardown of the two protected modules' apply-based tests prints an
+error and leaves an `errored_test.tfstate` behind: OpenTofu's cleanup
+honours `prevent_destroy`, where Terraform's does not
+([`.claude/TESTS.md`](../.claude/TESTS.md)). OpenTofu 1.13 reports this
+without failing the run, so the job passes; the comment beside
+`TOFU_VERSION` says why a bump to 1.14 needs that handled first.
 
 ## Dependabot
 

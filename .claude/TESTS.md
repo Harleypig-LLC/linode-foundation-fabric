@@ -15,6 +15,39 @@ the consuming root configuration's job, not this library's.
 (no token — a plain provider download). `mock_provider` then supplies
 behavior, and `command = plan` never creates resources.
 
+## The same tests under OpenTofu
+
+`tofu test` reads the same `*.tftest.hcl` files, and every module and example
+passes under it: CI's `opentofu` job runs them at OpenTofu 1.13.11, beside
+the `terraform` job at the newest Terraform 1.x. One set of test files
+serves both tools wherever they agree, and three differences shaped it:
+
+- **Plan-time mock values.** Terraform's mock leaves a computed attribute
+  unknown at plan unless asked with `override_during = plan`; OpenTofu's
+  fills it at plan, a random string for a string. A computed id that
+  reaches a number (a `tonumber`, or a numeric input of the next module)
+  therefore gets a numeric `mock_resource` default, which Terraform ignores
+  at plan.
+- **`override_during`** exists only in Terraform, and OpenTofu refuses it.
+- **A mock value for a configured attribute** is ignored by Terraform and
+  refused by OpenTofu.
+
+The last two cannot share a file, so a test that needs them has an OpenTofu
+twin, `tests/NAME.tofutest.hcl`, which OpenTofu reads in place of
+`NAME.tftest.hcl` (Terraform ignores it). A twin's header says how it
+differs; it declares the same runs in the same order, which
+`bin/test-modules` checks under both tools. Change a test with a twin in
+both files.
+
+OpenTofu cannot tear down the apply-based tests of
+`linode_instance_protected` and `linode_instance_disk_protected`: its
+cleanup honours `prevent_destroy`, where Terraform's does not, and in
+`linode_instance_protected` it also refuses the create run's `ipv4`
+override. Each prints an error and leaves an `errored_test.tfstate`
+(ignored by git) in the module directory. OpenTofu 1.13 does not fail the
+run for it; see the comment beside `TOFU_VERSION` in `ci.yml` before
+bumping past 1.13.
+
 ## What is tested
 
 Per module: a valid `command = plan` run (asserting the resource plans and key
@@ -37,7 +70,15 @@ bin/test-modules
 
 # Or only the directories named:
 bin/test-modules modules/linode_volume examples/dns
+
+# The same under OpenTofu (tofu init fetches from the OpenTofu registry):
+tofu -chdir=modules/linode_volume init
+tofu -chdir=modules/linode_volume test
+TEST_MODULES_BIN=tofu bin/test-modules
 ```
+
+Both tools share a directory's `.terraform/` and lock file, so run `init`
+again after switching tools; `bin/test-modules` always does.
 
 ## Shell tests (bats)
 
