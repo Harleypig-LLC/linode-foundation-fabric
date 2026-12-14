@@ -13,15 +13,12 @@
 #
 # terraform test's own teardown destroys the mock state without tripping
 # prevent_destroy (observed on 1.14.0 and 1.15.9), so no cleanup override is
-# needed; skip_cleanup is experimental-only.
+# needed; skip_cleanup is experimental-only. OpenTofu reads this file too,
+# and its teardown does trip prevent_destroy (seen on 1.13.11, which reports
+# it without failing the run); bin/test-modules lists this directory as a
+# known case.
 
-mock_provider "linode" {
-  mock_resource "linode_instance" {
-    defaults = {
-      ipv4 = ["198.51.100.10"]
-    }
-  }
-}
+mock_provider "linode" {}
 
 variables {
   region           = "us-central"
@@ -36,8 +33,16 @@ variables {
   network_helper   = false
 }
 
+# The address is configured on create, so a later run can show the value in
+# state standing. A mocked ipv4 would not do: OpenTofu refuses a mock value
+# for an attribute the plan already holds, both in the later runs and in its
+# teardown.
 run "create" {
   command = apply
+
+  variables {
+    ipv4 = ["198.51.100.10"]
+  }
 }
 
 run "user_data_change_plans_no_change" {

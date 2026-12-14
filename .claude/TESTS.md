@@ -3,17 +3,60 @@
 The global `testing.md` carries the bar (success + failure paths, a regression
 test per bug); this file records what exists here and how to run it.
 
-## Terraform tests: credential-free, plan-only
+## Terraform tests: credential-free, against a mock provider
 
 Every module has `tests/*.tftest.hcl` using Terraform's native `terraform
-test` framework, **plan-only** (`command = plan`) with `mock_provider "linode"
-{}`. This needs **no Linode credentials** and creates **no real
-infrastructure** — it is what gates `master`. Real-infrastructure testing is
+test` framework with `mock_provider "linode"`. Almost every run is
+`command = plan`; the `protected.tftest.hcl` of `linode_instance_protected`
+and `linode_instance_disk_protected` also apply, against the mock, to put an
+instance in the test's in-memory state. Either way this needs **no Linode
+credentials** and creates **no real infrastructure** — it is what gates
+`master`. Real-infrastructure testing is
 the consuming root configuration's job, not this library's.
 
 `terraform init` fetches the `linode/linode` provider schema from the Registry
 (no token — a plain provider download). `mock_provider` then supplies
-behavior, and `command = plan` never creates resources.
+behavior, and neither a plan nor an apply against it creates resources.
+
+## The same tests under OpenTofu
+
+`tofu test` reads the same `*.tftest.hcl` files, and every module and example
+passes under it: CI's `opentofu` job runs them at OpenTofu 1.13.11, beside
+the `terraform` job at the newest Terraform 1.x. One set of test files
+serves both tools wherever they agree, and three differences shaped it:
+
+- **Plan-time mock values.** Terraform's mock leaves a computed attribute
+  unknown at plan unless asked with `override_during = plan`; OpenTofu's
+  fills it at plan, a random string for a string. A computed id that
+  reaches a number (a `tonumber`, or a numeric input of the next module)
+  therefore gets a numeric `mock_resource` default, which Terraform ignores
+  at plan.
+- **`override_during`** exists only in Terraform, and OpenTofu refuses it.
+- **A mock value for a configured attribute** is ignored by Terraform and
+  refused by OpenTofu.
+
+The last two cannot share a file, so a test that needs them has an OpenTofu
+twin, `tests/NAME.tofutest.hcl`, which OpenTofu reads in place of
+`NAME.tftest.hcl` (Terraform ignores it). A twin drops every
+`override_during` line and, in a run that configures a mocked attribute,
+adds an `override_resource` with no values. Comments aside, nothing else may
+differ: `bin/test-modules` compares the two with those differences set
+aside, under both tools. Change a test with a twin in both files.
+
+One cost of that override: in `linode_firewall`'s twin, the three
+`*_empty_is_enforced` runs cannot fail, because the attribute plans as an
+empty set whether the module sends `[]` or nothing. The `terraform` job is
+their coverage; the twin marks them.
+
+OpenTofu cannot tear down the apply-based tests of
+`linode_instance_protected` and `linode_instance_disk_protected`: its
+cleanup honours `prevent_destroy`, where Terraform's does not (seen on
+1.13.11 in both directories as `Resource instance cannot be destroyed`). It
+prints the error, leaves an `errored_test.tfstate` (ignored by git) in the
+module directory, and still reports success. `bin/test-modules` refuses a
+teardown failure anywhere else, and in those two directories under
+Terraform; see the comment beside `TOFU_VERSION` in `ci.yml` before bumping
+past 1.13.
 
 ## What is tested
 
@@ -37,7 +80,15 @@ bin/test-modules
 
 # Or only the directories named:
 bin/test-modules modules/linode_volume examples/dns
+
+# The same under OpenTofu (tofu init fetches from the OpenTofu registry):
+tofu -chdir=modules/linode_volume init
+tofu -chdir=modules/linode_volume test
+TEST_MODULES_BIN=tofu bin/test-modules
 ```
+
+Both tools share a directory's `.terraform/` and lock file, so run `init`
+again after switching tools; `bin/test-modules` always does.
 
 ## Shell tests (bats)
 
@@ -62,7 +113,8 @@ bats tests/shell/test_*.bats
 
 ## Safety
 
-- **`command = plan` only.** No real resources, no cost, no credentials.
+- **Mock provider only.** Runs plan, or apply against the mock, which
+  creates nothing. No real resources, no cost, no credentials.
 - This library never targets live infrastructure; the consuming root
   configuration guards that.
 

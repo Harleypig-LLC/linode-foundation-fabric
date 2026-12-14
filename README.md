@@ -3,7 +3,7 @@
 Reusable, single-resource Terraform modules for [Linode][ln] — a "foundation
 fabric" (Cloud Foundation Fabric-style) library built on the published
 [`linode/linode`][prov] provider. Each module wraps one Linode resource with
-validated inputs and plan-only tests.
+validated inputs and credential-free tests against a mock provider.
 
 This library is **generic and reusable**; it holds no account-specific
 configuration. It is consumed by git ref (`?ref=vX.Y.Z`) from a root
@@ -82,21 +82,31 @@ module "data_volume" {
 
 ## Requirements
 
-- **Terraform >= 1.11**. CI runs the newest Terraform 1.x.
-- The **`linode/linode`** provider (`~> 4.10`) — published on the Terraform
-  Registry, so no special setup is needed; `terraform init` fetches it. CI
-  tests against the newest 4.x release the constraint admits.
+- **Terraform >= 1.11**, or **OpenTofu**. The `required_version`
+  constraint admits OpenTofu >= 1.11; 1.13.11 is the release tested. CI runs
+  the newest Terraform 1.x and OpenTofu 1.13.11.
+- The **`linode/linode`** provider (`~> 4.10`) — published on both the
+  Terraform and the OpenTofu registries, so no special setup is needed;
+  `init` fetches it. CI tests against the newest 4.x release the constraint
+  admits.
 
 ## Development
 
-Modules are plan-tested with Terraform's native test framework,
-credential-free (`mock_provider`, `command = plan`). `terraform init` fetches
-the provider schema from the Registry (no Linode token):
+Modules are plan-tested with the native test framework Terraform and
+OpenTofu share, credential-free (`mock_provider`, mostly `command = plan`;
+nothing real is created). `init`
+fetches the provider schema from the registry (no Linode token):
 
 ```sh
 terraform -chdir=modules/linode_volume init
 terraform -chdir=modules/linode_volume test
+
+tofu -chdir=modules/linode_volume init
+tofu -chdir=modules/linode_volume test
 ```
+
+`bin/test-modules` runs every module and example under Terraform, or under
+OpenTofu with `TEST_MODULES_BIN=tofu`.
 
 See [`.claude/TESTS.md`](.claude/TESTS.md). What CI checks, and what each
 failure means, is in [`docs/CI.md`](docs/CI.md).

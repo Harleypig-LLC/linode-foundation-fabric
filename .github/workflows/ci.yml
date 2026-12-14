@@ -25,6 +25,21 @@ env:
   TERRAFORM_DOCS_VERSION: "0.25.1"
   TERRAFORM_DOCS_SHA256: "246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76"
   PRE_COMMIT_VERSION: "4.7.0"
+  # OpenTofu is pinned exactly, unlike Terraform: the job proves one stated
+  # release, and a bump is a reviewed change. Not a Dependabot ecosystem
+  # here; bump by hand. 1.13.11 is the newest stable release (2026-11-30).
+  # ICEBOX: 2026-12-14 - OpenTofu 1.14 bump, tofu test cleanup failure,
+  # prevent_destroy teardown, protected twin modules, errored_test.tfstate.
+  # The unreleased 1.14 changelog fails a test whose cleanup fails
+  # (opentofu#4879). tofu test's teardown fails in
+  # linode_instance_protected and linode_instance_disk_protected (it honours
+  # prevent_destroy), which 1.13 only reports, so a bump past 1.13 turns
+  # those two red until that teardown is handled. bin/test-modules lists
+  # the two in teardown_known; drop them there once it is.
+  # The checksum is the linux_amd64.zip line of the release's
+  # tofu_<version>_SHA256SUMS asset; bump it with TOFU_VERSION.
+  TOFU_VERSION: "1.13.11"
+  TOFU_SHA256: "3bbd03884e96daa05e11c94ae3d785ba4506d945993c636868eb9b847e3298ba"
 
 jobs:
   checks:
@@ -37,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Neither job pushes, so the token is not left in .git/config.
+          # No job pushes, so the token is not left in .git/config.
           persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
@@ -99,7 +114,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Neither job pushes, so the token is not left in .git/config.
+          # No job pushes, so the token is not left in .git/config.
           persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
@@ -112,4 +127,28 @@ jobs:
       - name: validate + test each module and composed example
         # bin/test-modules also refuses a directory with no tests, or whose
         # tests ran none: terraform test itself passes on zero tests.
+        run: bin/test-modules
+
+  opentofu:
+    name: opentofu
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No job pushes, so the token is not left in .git/config.
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          checksums: ${{ env.TOFU_SHA256 }}
+          tofu_wrapper: false
+      - name: tofu version
+        run: tofu version
+      - name: fmt check
+        # Unlike terraform fmt, tofu fmt also reads the .tofutest.hcl files.
+        run: tofu fmt -check -recursive modules/ examples/
+      - name: validate + test each module and composed example
+        env:
+          TEST_MODULES_BIN: tofu
         run: bin/test-modules

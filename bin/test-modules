@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Run terraform init, validate and test in each module and composed example,
-# and fail a directory that has no tests or whose tests ran none. CI's
-# terraform job runs this script.
+# Run init, validate and test in each module and composed example, under
+# terraform or OpenTofu, and fail a directory that has no tests or whose
+# tests ran none. CI's terraform and opentofu jobs run this script.
 
 set -euo pipefail
 
@@ -11,21 +11,40 @@ export LC_ALL=C
 # Set while an Actions log group is open.
 grouped=
 
+# Directories whose teardown fails under OpenTofu, which honours
+# prevent_destroy there; see the ICEBOX note beside TOFU_VERSION in
+# .github/workflows/ci.yml. Any other teardown failure is refused.
+teardown_known=(
+  modules/linode_instance_disk_protected/
+  modules/linode_instance_protected/
+)
+
 #-----------------------------------------------------------------------------
 usage() {
   cat << EOF
 Usage: ${0##*/} [-h|--help] [DIR...]
 
-Run terraform init, validate and test in each DIR (default: every
-directory under modules/ and examples/), stopping at the first failure.
+Run init, validate and test in each DIR (default: every directory under
+modules/ and examples/), stopping at the first failure.
 
-terraform test passes on zero tests, so a directory also fails when it has
-no tests/*.tftest.hcl, or when its run reports no test passed.
+The command run is \$TEST_MODULES_BIN, terraform when unset or empty; set
+it to tofu to run the same loop under OpenTofu.
+
+The test command passes on zero tests, so a directory also fails when it
+has no tests/*.tftest.hcl, or when its run reports no test passed. A
+tests/NAME.tofutest.hcl, which OpenTofu reads in place of NAME.tftest.hcl,
+fails unless NAME.tftest.hcl exists and the two match once comments,
+override_during lines, override_resource blocks with no values, blank lines
+and runs of whitespace are set aside.
+
+A test run whose teardown fails is refused, though the test command passes
+it, except under tofu in the directories listed in teardown_known.
 
 Under GitHub Actions (GITHUB_ACTIONS=true) each directory's output is a
 collapsible log group and each refusal is an error annotation.
 
-Exit status: 0 all passed, 1 a directory failed, 2 usage error.
+Exit status: 0 all passed, 1 a directory failed, 2 usage error or no
+such command.
 EOF
 }
 
@@ -70,6 +89,44 @@ refuse() {
 }
 
 #-----------------------------------------------------------------------------
+# A test file with what a twin may differ by removed: comment lines,
+# override_during lines, override_resource blocks with no values, blank
+# lines and runs of whitespace.
+normalise() {
+  awk '
+    /^[[:space:]]*#/ || /^[[:space:]]*override_during[[:space:]]*=/ { next }
+    { gsub(/[[:space:]]+/, " "); sub(/^ /, ""); sub(/ $/, "") }
+    $0 != "" { line[++n] = $0 }
+    END {
+      for (i = 1; i <= n; i++) {
+        if (line[i] == "override_resource {" && line[i + 1] ~ /^target = / \
+          && line[i + 2] == "values = {}" && line[i + 3] == "}") {
+          i += 3
+          continue
+        }
+        print line[i]
+      }
+    }' "$1"
+}
+
+#-----------------------------------------------------------------------------
+# OpenTofu reads a .tofutest.hcl in place of the .tftest.hcl of the same
+# name, so a twin that drifts changes what OpenTofu tests without Terraform
+# noticing.
+check_twins() {
+  local twin tf
+
+  for twin in "$1"tests/*.tofutest.hcl; do
+    tf=${twin%.tofutest.hcl}.tftest.hcl
+
+    [[ -f $tf ]] || refuse "$twin has no ${tf##*/} beside it"
+
+    [[ $(normalise "$twin") == "$(normalise "$tf")" ]] \
+      || refuse "$twin differs from ${tf##*/} beyond what a twin may"
+  done
+}
+
+#-----------------------------------------------------------------------------
 test_dir() {
   local dir=$1 rc=0
   local -a tests
@@ -80,18 +137,26 @@ test_dir() {
 
   ((${#tests[@]} > 0)) || refuse "$dir has no tests/*.tftest.hcl"
 
-  terraform -chdir="$dir" init -input=false || refuse "$dir: init failed"
-  terraform -chdir="$dir" validate || refuse "$dir: validate failed"
+  check_twins "$dir"
+
+  "$bin" -chdir="$dir" init -input=false || refuse "$dir: init failed"
+  "$bin" -chdir="$dir" validate || refuse "$dir: validate failed"
 
   # Streamed as it runs, so a hung or interrupted run keeps its output, and
   # kept in $log for the summary check. tee /dev/stderr is no substitute:
   # it reopens stderr, truncating it when it is a file.
-  terraform -chdir="$dir" test -no-color 2>&1 | tee "$log" || rc=$?
+  "$bin" -chdir="$dir" test -no-color 2>&1 | tee "$log" || rc=$?
 
   ((rc == 0)) || refuse "$dir: test failed"
 
   grep -Eq '^Success! [1-9][0-9]* passed' "$log" \
     || refuse "$dir ran no tests"
+
+  # OpenTofu still reports Success! when its teardown fails.
+  if grep -q 'encountered an error destroying resources' "$log"; then
+    [[ ${bin##*/} == tofu && " ${teardown_known[*]} " == *" $dir "* ]] \
+      || refuse "$dir: teardown failed"
+  fi
 
   endgroup
 }
@@ -111,6 +176,13 @@ for arg in "$@"; do
     exit 2
   fi
 done
+
+bin=${TEST_MODULES_BIN:-terraform}
+
+if ! command -v "$bin" > /dev/null; then
+  echo "${0##*/}: $bin: command not found" >&2
+  exit 2
+fi
 
 cd "$(git rev-parse --show-toplevel)"
 

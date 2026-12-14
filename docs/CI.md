@@ -1,9 +1,10 @@
 # Continuous integration
 
 CI is one GitHub Actions workflow, `.github/workflows/ci.yml`. It runs on
-every pull request and on every push to `master`, and both of its jobs are
-required checks on `master`. Neither job needs a Linode token: nothing here
-creates real infrastructure.
+every pull request and on every push to `master`. Its `checks` and
+`terraform` jobs are required checks on `master`; the `opentofu` job is not
+yet. No job needs a Linode token: nothing here creates real
+infrastructure.
 
 A newer push to a pull request cancels the run still going on an older one.
 A push to `master` is never cancelled. Each job stops after 15 minutes; a
@@ -60,7 +61,7 @@ SKIP=no-commit-to-branch pre-commit run --all-files               # checks
 Checks formatting with `terraform fmt -check -recursive`, then runs
 `bin/test-modules`, which runs `terraform init`, `terraform validate` and
 `terraform test` in each directory under `modules/` and `examples/`. The
-tests are plan-only under a mock provider;
+tests run under a mock provider, mostly as plans;
 [`.claude/TESTS.md`](../.claude/TESTS.md) describes them.
 
 A failure means one of these:
@@ -75,6 +76,31 @@ A failure means one of these:
 - **has no tests/\*.tftest.hcl** or **ran no tests** — a directory has no
   test file, or its tests ran nothing. `terraform test` itself passes on
   zero tests, so `bin/test-modules` refuses such a directory.
+- **has no NAME.tftest.hcl beside it** or **differs from NAME.tftest.hcl
+  beyond what a twin may** — an OpenTofu twin (`NAME.tofutest.hcl`) has lost
+  its Terraform file, or the two have drifted
+  ([`.claude/TESTS.md`](../.claude/TESTS.md) says what a twin may differ
+  by). Change both.
+- **teardown failed** — the test command passed, but destroying what a run
+  applied against the mock failed.
+
+## The `opentofu` job
+
+The same loop under OpenTofu, at the exact release `TOFU_VERSION` pins in
+`ci.yml` (1.13.11), installed by `opentofu/setup-opentofu` and checked
+against the pinned `TOFU_SHA256`. It checks formatting with
+`tofu fmt -check -recursive`, which also reads the `.tofutest.hcl` files
+`terraform fmt` skips, then runs `TEST_MODULES_BIN=tofu bin/test-modules`. Its failures read as the
+`terraform` job's do, with `tofu` in place of `terraform`; `init` fetches
+the provider from the OpenTofu registry instead.
+
+Its teardown of the two protected modules' apply-based tests prints
+`Resource instance cannot be destroyed` and leaves an `errored_test.tfstate`
+behind: OpenTofu's cleanup honours `prevent_destroy`, where Terraform's does
+not ([`.claude/TESTS.md`](../.claude/TESTS.md)). OpenTofu 1.13 reports this
+without failing the run, and `bin/test-modules` lets it pass in those two
+directories only. The comment beside `TOFU_VERSION` says why a bump to 1.14
+needs that handled first.
 
 ## Dependabot
 
