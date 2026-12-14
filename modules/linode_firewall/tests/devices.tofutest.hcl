@@ -1,25 +1,28 @@
 # OpenTofu twin of devices.tftest.hcl. OpenTofu reads this file in place of
-# that one, and Terraform reads only that one. The two cannot share a file:
+# that one, and Terraform reads only that one. They cannot share a file:
 # Terraform needs override_during = plan to see mock values at plan time,
-# and OpenTofu refuses the argument, filling them at plan anyway; and where
-# a run configures an attribute the mock gives a default, OpenTofu refuses
-# the default, so that run here carries an override_resource with no values
-# in its place. Nothing else differs. Change both files together: they
-# declare the same runs, which bin/test-modules checks.
+# and OpenTofu refuses the argument and fills them at plan anyway; and
+# OpenTofu refuses a mock value for an attribute a run configures, so such
+# a run here carries an override_resource with no values instead. Comments
+# aside, nothing else differs, which bin/test-modules checks. Change both
+# files together.
+#
+# That override means the three *_empty_is_enforced runs cannot fail here:
+# the attribute plans as an empty set whether the module sends [] or
+# nothing. Their coverage is the terraform job's run of devices.tftest.hcl.
 
 # Plan-only tests for how the firewall treats device attachments. command =
 # plan never creates real infrastructure; mock_provider satisfies provider
 # config so no Linode token is needed. Run:
-# terraform -chdir=modules/linode_firewall test
+# tofu -chdir=modules/linode_firewall test
 #
 # linodes, nodebalancers and interfaces are Optional + Computed on the
 # provider side (verified at linode/linode v4.10.0), and the provider reads
-# every attached device back into them. The mock supplies a computed value at
-# plan time (override_during = plan) standing for a device attached outside
-# this module, such as an interface created with this firewall's ID, so the
-# planned value tells the paths apart: unset, that attachment stands; set,
-# [] included, the configured list is enforced and the attachment would be
-# removed.
+# every attached device back into them. OpenTofu's mock supplies a computed
+# value at plan time standing for a device attached outside this module, such
+# as an interface created with this firewall's ID, so the planned value tells
+# the paths apart: unset, that attachment stands; set, [] included, the
+# configured list is enforced and the attachment would be removed.
 
 mock_provider "linode" {
 
@@ -45,6 +48,7 @@ run "linodes_unset_leaves_attachments_unmanaged" {
   }
 }
 
+# Cannot fail under OpenTofu; see the header.
 run "linodes_empty_is_enforced" {
   command = plan
 
@@ -90,6 +94,7 @@ run "nodebalancers_unset_leaves_attachments_unmanaged" {
   }
 }
 
+# Cannot fail under OpenTofu; see the header.
 run "nodebalancers_empty_is_enforced" {
   command = plan
 
@@ -135,6 +140,7 @@ run "interfaces_unset_leaves_attachments_unmanaged" {
   }
 }
 
+# Cannot fail under OpenTofu; see the header.
 run "interfaces_empty_is_enforced" {
   command = plan
 

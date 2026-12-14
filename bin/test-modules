@@ -11,6 +11,14 @@ export LC_ALL=C
 # Set while an Actions log group is open.
 grouped=
 
+# Directories whose teardown fails under OpenTofu, which honours
+# prevent_destroy there; see the ICEBOX note beside TOFU_VERSION in
+# .github/workflows/ci.yml. Any other teardown failure is refused.
+teardown_known=(
+  modules/linode_instance_disk_protected/
+  modules/linode_instance_protected/
+)
+
 #-----------------------------------------------------------------------------
 usage() {
   cat << EOF
@@ -25,8 +33,12 @@ it to tofu to run the same loop under OpenTofu.
 The test command passes on zero tests, so a directory also fails when it
 has no tests/*.tftest.hcl, or when its run reports no test passed. A
 tests/NAME.tofutest.hcl, which OpenTofu reads in place of NAME.tftest.hcl,
-fails unless NAME.tftest.hcl exists and declares the same runs in the same
-order.
+fails unless NAME.tftest.hcl exists and the two match once comments,
+override_during lines, override_resource blocks with no values, blank lines
+and runs of whitespace are set aside.
+
+A test run whose teardown fails is refused, though the test command passes
+it, except under tofu in the directories listed in teardown_known.
 
 Under GitHub Actions (GITHUB_ACTIONS=true) each directory's output is a
 collapsible log group and each refusal is an error annotation.
@@ -77,14 +89,30 @@ refuse() {
 }
 
 #-----------------------------------------------------------------------------
-run_names() {
-  grep -oE '^run "[^"]*"' "$1" || true
+# A test file with what a twin may differ by removed: comment lines,
+# override_during lines, override_resource blocks with no values, blank
+# lines and runs of whitespace.
+normalise() {
+  awk '
+    /^[[:space:]]*#/ || /^[[:space:]]*override_during[[:space:]]*=/ { next }
+    { gsub(/[[:space:]]+/, " "); sub(/^ /, ""); sub(/ $/, "") }
+    $0 != "" { line[++n] = $0 }
+    END {
+      for (i = 1; i <= n; i++) {
+        if (line[i] == "override_resource {" && line[i + 1] ~ /^target = / \
+          && line[i + 2] == "values = {}" && line[i + 3] == "}") {
+          i += 3
+          continue
+        }
+        print line[i]
+      }
+    }' "$1"
 }
 
 #-----------------------------------------------------------------------------
 # OpenTofu reads a .tofutest.hcl in place of the .tftest.hcl of the same
-# name, so a twin that loses or gains a run changes what OpenTofu tests
-# without Terraform noticing.
+# name, so a twin that drifts changes what OpenTofu tests without Terraform
+# noticing.
 check_twins() {
   local twin tf
 
@@ -93,8 +121,8 @@ check_twins() {
 
     [[ -f $tf ]] || refuse "$twin has no ${tf##*/} beside it"
 
-    [[ $(run_names "$twin") == "$(run_names "$tf")" ]] \
-      || refuse "$twin and ${tf##*/} declare different runs"
+    [[ $(normalise "$twin") == "$(normalise "$tf")" ]] \
+      || refuse "$twin differs from ${tf##*/} beyond what a twin may"
   done
 }
 
@@ -123,6 +151,12 @@ test_dir() {
 
   grep -Eq '^Success! [1-9][0-9]* passed' "$log" \
     || refuse "$dir ran no tests"
+
+  # OpenTofu still reports Success! when its teardown fails.
+  if grep -q 'encountered an error destroying resources' "$log"; then
+    [[ ${bin##*/} == tofu && " ${teardown_known[*]} " == *" $dir "* ]] \
+      || refuse "$dir: teardown failed"
+  fi
 
   endgroup
 }

@@ -4,7 +4,7 @@
 # Each stub logs its calls to $CALLS (tofu's prefixed "tofu "), fails the
 # subcommand named in $TF_FAIL, and prints $TF_SUMMARY as the test run's
 # summary line. On a test run it first prints $TF_MARKER and sleeps
-# $TF_SLEEP seconds, where those are set.
+# $TF_SLEEP seconds, and last prints $TF_TEARDOWN, where those are set.
 
 bats_require_minimum_version 1.5.0
 
@@ -20,7 +20,7 @@ setup() {
   export CALLS=$BATS_TEST_TMPDIR/calls
   export TF_FAIL=''
   export TF_SUMMARY='Success! 3 passed, 0 failed.'
-  export TF_MARKER='' TF_SLEEP=''
+  export TF_MARKER='' TF_SLEEP='' TF_TEARDOWN=''
 
   # The script's temporary file goes here, and teardown checks it is gone.
   export TMPDIR=$BATS_TEST_TMPDIR/tmp
@@ -49,6 +49,7 @@ if [[ $2 == test ]]; then
 fi
 [[ $2 == "$TF_FAIL" ]] && exit 1
 [[ $2 == test ]] && echo "$TF_SUMMARY"
+[[ $2 == test && -n $TF_TEARDOWN ]] && echo "$TF_TEARDOWN"
 exit 0'
 }
 
@@ -233,13 +234,17 @@ teardown() {
   grep -qx -- 'tofu -chdir=modules/one/ test -no-color' "$CALLS"
 }
 
-@test "a .tofutest.hcl that declares the same runs as its twin passes" {
-  printf 'run "a" {}\nrun "b" {}\n' > modules/one/tests/a.tftest.hcl
-  printf '# header\nrun "a" {}\nrun "b" {}\n' > modules/one/tests/a.tofutest.hcl
+@test "a .tofutest.hcl differing only as a twin may passes" {
+  printf 'run "a" {\n  command = plan\n}\n' > modules/one/tests/a.tftest.hcl
+  printf '%s\n' '# header' '' 'run "a" {' '  override_during = plan' \
+    '  command   =   plan' '' '  override_resource {' \
+    '    target = linode_x.this' '    values = {}' '  }' '}' \
+    > modules/one/tests/a.tofutest.hcl
 
   run -0 "$run_modules" modules/one
 }
 
+# shellcheck disable=SC2030 # each test has its own $output
 @test "a .tofutest.hcl with no .tftest.hcl beside it fails before init" {
   touch modules/one/tests/b.tofutest.hcl
 
@@ -248,11 +253,61 @@ teardown() {
   [[ ! -e $CALLS ]]
 }
 
-@test "a .tofutest.hcl whose runs differ from its twin fails before init" {
-  printf 'run "a" {}\nrun "b" {}\n' > modules/one/tests/a.tftest.hcl
-  printf 'run "a" {}\n' > modules/one/tests/a.tofutest.hcl
+#-----------------------------------------------------------------------------
+# Write a.tftest.hcl from $1 and its twin from $2, run under tofu, and
+# expect the twin refused before init.
+# shellcheck disable=SC2031 # $output is the run just above, in this shell
+twin_refused() {
+  printf '%b' "$1" > modules/one/tests/a.tftest.hcl
+  printf '%b' "$2" > modules/one/tests/a.tofutest.hcl
 
   TEST_MODULES_BIN=tofu run -1 "$run_modules" modules/one
-  [[ $output == *'a.tofutest.hcl and a.tftest.hcl declare different runs'* ]]
+  [[ $output == *'a.tofutest.hcl differs from a.tftest.hcl beyond what a twin may'* ]]
   [[ ! -e $CALLS ]]
+}
+
+@test "a .tofutest.hcl missing a run fails before init" {
+  twin_refused 'run "a" {}\nrun "b" {}\n' 'run "a" {}\n'
+}
+
+@test "a .tofutest.hcl with its runs in another order fails before init" {
+  twin_refused 'run "a" {}\nrun "b" {}\n' 'run "b" {}\nrun "a" {}\n'
+}
+
+@test "a .tofutest.hcl with a renamed run fails before init" {
+  twin_refused 'run "a" {}\nrun "b" {}\n' 'run "a" {}\nrun "c" {}\n'
+}
+
+@test "a .tofutest.hcl with a changed assertion fails before init" {
+  twin_refused 'run "a" {\n  assert {\n    condition = var.x == 1\n  }\n}\n' \
+    'run "a" {\n  assert {\n    condition = true\n  }\n}\n'
+}
+
+@test "a .tofutest.hcl with an override that sets values fails before init" {
+  twin_refused 'run "a" {\n}\n' \
+    'run "a" {\n  override_resource {\n    target = linode_x.this\n    values = { id = "1" }\n  }\n}\n'
+}
+
+@test "a failed teardown fails, though the test command passed" {
+  TF_TEARDOWN='OpenTofu encountered an error destroying resources created'
+
+  TEST_MODULES_BIN=tofu run -1 "$run_modules" modules/one
+  [[ $output == *'modules/one/: teardown failed'* ]]
+}
+
+@test "under tofu a known directory's failed teardown passes" {
+  mkdir -p modules/linode_instance_protected/tests
+  touch modules/linode_instance_protected/tests/a.tftest.hcl
+  TF_TEARDOWN='OpenTofu encountered an error destroying resources created'
+
+  TEST_MODULES_BIN=tofu run -0 "$run_modules" modules/linode_instance_protected
+}
+
+@test "under terraform a known directory's failed teardown fails" {
+  mkdir -p modules/linode_instance_protected/tests
+  touch modules/linode_instance_protected/tests/a.tftest.hcl
+  TF_TEARDOWN='Terraform encountered an error destroying resources created'
+
+  run -1 "$run_modules" modules/linode_instance_protected
+  [[ $output == *'teardown failed'* ]]
 }

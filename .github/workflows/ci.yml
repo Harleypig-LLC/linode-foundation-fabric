@@ -34,8 +34,12 @@ env:
   # (opentofu#4879). tofu test's teardown fails in
   # linode_instance_protected and linode_instance_disk_protected (it honours
   # prevent_destroy), which 1.13 only reports, so a bump past 1.13 turns
-  # those two red until that teardown is handled.
+  # those two red until that teardown is handled. bin/test-modules lists
+  # the two in teardown_known; drop them there once it is.
+  # The checksum is the linux_amd64.zip line of the release's
+  # tofu_<version>_SHA256SUMS asset; bump it with TOFU_VERSION.
   TOFU_VERSION: "1.13.11"
+  TOFU_SHA256: "3bbd03884e96daa05e11c94ae3d785ba4506d945993c636868eb9b847e3298ba"
 
 jobs:
   checks:
@@ -137,6 +141,7 @@ jobs:
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
+          checksums: ${{ env.TOFU_SHA256 }}
           tofu_wrapper: false
       - name: tofu version
         run: tofu version

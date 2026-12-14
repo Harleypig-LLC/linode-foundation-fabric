@@ -4,8 +4,8 @@
 # .pre-commit-config-fix.yaml (it reads .pre-commit-config.yaml only),
 # TERRAFORM_DOCS_VERSION with its TERRAFORM_DOCS_SHA256 in ci.yml (installed
 # by URL), PRE_COMMIT_VERSION in ci.yml (installed with pip, which has no
-# manifest here), and TOFU_VERSION in ci.yml (an input to setup-opentofu,
-# which no ecosystem reads).
+# manifest here), and TOFU_VERSION with its TOFU_SHA256 in ci.yml (inputs
+# to setup-opentofu, which no ecosystem reads).
 version: 2
 updates:
   - package-ecosystem: github-actions

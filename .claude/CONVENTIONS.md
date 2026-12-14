@@ -31,7 +31,7 @@ modules/linode_<resource>/
   outputs.tf      # computed results (scalars, or maps keyed by the input key)
   provider.tf     # required_version + required_providers (linode) — self-contained
   README.md       # terraform-docs-generated tables + hand-written prose
-  tests/*.tftest.hcl  # plan-only native tests
+  tests/*.tftest.hcl  # native tests against a mock provider
 ```
 
 **Two interface shapes — chosen by the resource, not for uniformity.** A
@@ -62,13 +62,13 @@ scaffold for a new module.
 
 Uses a **locally installed `terraform`** (CI uses `setup-terraform`). The
 `linode/linode` provider is **published**, so `terraform init` fetches it from
-the Registry — **no dev-override**. Tests are
-plan-only with `mock_provider`, so `init` needs no Linode credentials (it only
-downloads the provider schema).
+the Registry — **no dev-override**. Tests run against `mock_provider`
+(mostly plans; two files also apply against the mock), so `init` needs no
+Linode credentials (it only downloads the provider schema).
 
 **OpenTofu is supported too.** Every module and example runs under `tofu`
-(OpenTofu >= 1.11, the same `required_version` floor; CI pins 1.13.11 as
-`TOFU_VERSION`), and `tofu init` fetches `linode/linode` from the OpenTofu
+(the `required_version` constraint admits OpenTofu >= 1.11; 1.13.11, pinned
+in CI as `TOFU_VERSION`, is the release tested), and `tofu init` fetches `linode/linode` from the OpenTofu
 registry. The modules use no feature only one tool has, and gain none: a
 module stays plain HCL both tools accept. The two tools share each
 directory's `.terraform/` and lock file, so run `init` again after switching
@@ -119,7 +119,7 @@ N/A. For the Terraform stack, qa-check composes **terraform-review**.
 | 3 | Type-check | **N/A** | HCL. |
 | 4 | Code smell | **Off** | `arch-review` ad hoc. |
 | 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. |
-| 6 | Tests | **Active** | Plan-only `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules` under Terraform and OpenTofu; bats suites for the `bin/` scripts. See `TESTS.md`. |
+| 6 | Tests | **Active** | Mock-provider `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules` under Terraform and OpenTofu; bats suites for the `bin/` scripts. See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root configuration owns real-infra testing. |
 | 9 | Compatibility | **Active** | Single provider; two tools: Terraform (newest 1.x) and OpenTofu (pinned 1.13.11), each a CI job. |

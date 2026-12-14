@@ -1,21 +1,21 @@
 # OpenTofu twin of interfaces.tftest.hcl. OpenTofu reads this file in place of
-# that one, and Terraform reads only that one. The two cannot share a file:
+# that one, and Terraform reads only that one. They cannot share a file:
 # Terraform needs override_during = plan to see mock values at plan time,
-# and OpenTofu refuses the argument, filling them at plan anyway; and where
-# a run configures an attribute the mock gives a default, OpenTofu refuses
-# the default, so that run here carries an override_resource with no values
-# in its place. Nothing else differs. Change both files together: they
-# declare the same runs, which bin/test-modules checks.
+# and OpenTofu refuses the argument and fills them at plan anyway; and
+# OpenTofu refuses a mock value for an attribute a run configures, so such
+# a run here carries an override_resource with no values instead. Comments
+# aside, nothing else differs, which bin/test-modules checks. Change both
+# files together.
 
 # Plan-only tests for the create-time interface_generation and network_helper
 # inputs. command = plan never creates real infrastructure; mock_provider
 # satisfies provider config so no Linode token is needed. Run:
-# terraform -chdir=modules/linode_instance test
+# tofu -chdir=modules/linode_instance test
 #
-# interface_generation is Optional + Computed on the provider side. The mock
-# supplies a computed value at plan time (override_during = plan), so the
-# planned value tells the two paths apart: unset, the provider's value stands
-# (the module sent nothing); set, the configured value wins.
+# interface_generation is Optional + Computed on the provider side. OpenTofu's
+# mock supplies a computed value at plan time, so the planned value tells the
+# two paths apart: unset, the provider's value stands (the module sent
+# nothing); set, the configured value wins.
 
 mock_provider "linode" {
 

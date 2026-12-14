@@ -3,7 +3,7 @@
 Reusable, single-resource Terraform modules for [Linode][ln] — a "foundation
 fabric" (Cloud Foundation Fabric-style) library built on the published
 [`linode/linode`][prov] provider. Each module wraps one Linode resource with
-validated inputs and plan-only tests.
+validated inputs and credential-free tests against a mock provider.
 
 This library is **generic and reusable**; it holds no account-specific
 configuration. It is consumed by git ref (`?ref=vX.Y.Z`) from a root
@@ -82,8 +82,9 @@ module "data_volume" {
 
 ## Requirements
 
-- **Terraform >= 1.11**, or **OpenTofu >= 1.11**. CI runs the newest
-  Terraform 1.x and OpenTofu 1.13.11; both run the same tests.
+- **Terraform >= 1.11**, or **OpenTofu**. The `required_version`
+  constraint admits OpenTofu >= 1.11; 1.13.11 is the release tested. CI runs
+  the newest Terraform 1.x and OpenTofu 1.13.11.
 - The **`linode/linode`** provider (`~> 4.10`) — published on both the
   Terraform and the OpenTofu registries, so no special setup is needed;
   `init` fetches it. CI tests against the newest 4.x release the constraint
@@ -92,7 +93,8 @@ module "data_volume" {
 ## Development
 
 Modules are plan-tested with the native test framework Terraform and
-OpenTofu share, credential-free (`mock_provider`, `command = plan`). `init`
+OpenTofu share, credential-free (`mock_provider`, mostly `command = plan`;
+nothing real is created). `init`
 fetches the provider schema from the registry (no Linode token):
 
 ```sh

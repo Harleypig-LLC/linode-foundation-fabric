@@ -1,20 +1,19 @@
 # OpenTofu twin of outputs.tftest.hcl. OpenTofu reads this file in place of
-# that one, and Terraform reads only that one. The two cannot share a file:
+# that one, and Terraform reads only that one. They cannot share a file:
 # Terraform needs override_during = plan to see mock values at plan time,
-# and OpenTofu refuses the argument, filling them at plan anyway; and where
-# a run configures an attribute the mock gives a default, OpenTofu refuses
-# the default, so that run here carries an override_resource with no values
-# in its place. Nothing else differs. Change both files together: they
-# declare the same runs, which bin/test-modules checks.
+# and OpenTofu refuses the argument and fills them at plan anyway; and
+# OpenTofu refuses a mock value for an attribute a run configures, so such
+# a run here carries an override_resource with no values instead. Comments
+# aside, nothing else differs, which bin/test-modules checks. Change both
+# files together.
 
 # Plan-only tests for the module's outputs. command = plan never creates real
 # infrastructure; mock_provider satisfies provider config so no Linode token
-# is needed. Run: terraform -chdir=modules/linode_instance test
+# is needed. Run: tofu -chdir=modules/linode_instance test
 #
-# The mock supplies the computed attributes at plan time
-# (override_during = plan). The private address sorts before the public one,
-# which is the case where taking element 0 of the ipv4 set returned the
-# private address.
+# OpenTofu's mock supplies the computed attributes at plan time. The private
+# address sorts before the public one, which is the case where taking element
+# 0 of the ipv4 set returned the private address.
 
 mock_provider "linode" {
 
