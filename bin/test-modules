@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Run terraform init, validate and test in each module and composed example,
-# and fail a directory that has no tests or whose tests ran none. CI's
-# terraform job runs this script.
+# Run init, validate and test in each module and composed example, under
+# terraform or OpenTofu, and fail a directory that has no tests or whose
+# tests ran none. CI's terraform and opentofu jobs run this script.
 
 set -euo pipefail
 
@@ -16,16 +16,23 @@ usage() {
   cat << EOF
 Usage: ${0##*/} [-h|--help] [DIR...]
 
-Run terraform init, validate and test in each DIR (default: every
-directory under modules/ and examples/), stopping at the first failure.
+Run init, validate and test in each DIR (default: every directory under
+modules/ and examples/), stopping at the first failure.
 
-terraform test passes on zero tests, so a directory also fails when it has
-no tests/*.tftest.hcl, or when its run reports no test passed.
+The command run is \$TEST_MODULES_BIN, terraform when unset or empty; set
+it to tofu to run the same loop under OpenTofu.
+
+The test command passes on zero tests, so a directory also fails when it
+has no tests/*.tftest.hcl, or when its run reports no test passed. A
+tests/NAME.tofutest.hcl, which OpenTofu reads in place of NAME.tftest.hcl,
+fails unless NAME.tftest.hcl exists and declares the same runs in the same
+order.
 
 Under GitHub Actions (GITHUB_ACTIONS=true) each directory's output is a
 collapsible log group and each refusal is an error annotation.
 
-Exit status: 0 all passed, 1 a directory failed, 2 usage error.
+Exit status: 0 all passed, 1 a directory failed, 2 usage error or no
+such command.
 EOF
 }
 
@@ -70,6 +77,28 @@ refuse() {
 }
 
 #-----------------------------------------------------------------------------
+run_names() {
+  grep -oE '^run "[^"]*"' "$1" || true
+}
+
+#-----------------------------------------------------------------------------
+# OpenTofu reads a .tofutest.hcl in place of the .tftest.hcl of the same
+# name, so a twin that loses or gains a run changes what OpenTofu tests
+# without Terraform noticing.
+check_twins() {
+  local twin tf
+
+  for twin in "$1"tests/*.tofutest.hcl; do
+    tf=${twin%.tofutest.hcl}.tftest.hcl
+
+    [[ -f $tf ]] || refuse "$twin has no ${tf##*/} beside it"
+
+    [[ $(run_names "$twin") == "$(run_names "$tf")" ]] \
+      || refuse "$twin and ${tf##*/} declare different runs"
+  done
+}
+
+#-----------------------------------------------------------------------------
 test_dir() {
   local dir=$1 rc=0
   local -a tests
@@ -80,13 +109,15 @@ test_dir() {
 
   ((${#tests[@]} > 0)) || refuse "$dir has no tests/*.tftest.hcl"
 
-  terraform -chdir="$dir" init -input=false || refuse "$dir: init failed"
-  terraform -chdir="$dir" validate || refuse "$dir: validate failed"
+  check_twins "$dir"
+
+  "$bin" -chdir="$dir" init -input=false || refuse "$dir: init failed"
+  "$bin" -chdir="$dir" validate || refuse "$dir: validate failed"
 
   # Streamed as it runs, so a hung or interrupted run keeps its output, and
   # kept in $log for the summary check. tee /dev/stderr is no substitute:
   # it reopens stderr, truncating it when it is a file.
-  terraform -chdir="$dir" test -no-color 2>&1 | tee "$log" || rc=$?
+  "$bin" -chdir="$dir" test -no-color 2>&1 | tee "$log" || rc=$?
 
   ((rc == 0)) || refuse "$dir: test failed"
 
@@ -111,6 +142,13 @@ for arg in "$@"; do
     exit 2
   fi
 done
+
+bin=${TEST_MODULES_BIN:-terraform}
+
+if ! command -v "$bin" > /dev/null; then
+  echo "${0##*/}: $bin: command not found" >&2
+  exit 2
+fi
 
 cd "$(git rev-parse --show-toplevel)"
 
