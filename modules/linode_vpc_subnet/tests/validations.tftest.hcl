@@ -33,7 +33,8 @@ run "rejects_label_too_long" {
   command = plan
 
   variables {
-    label = "this-label-is-way-too-long-to-be-accepted-by-the-linode-vpc-subnet-api" # over 64 chars
+    # over 64 chars
+    label = "this-label-is-way-too-long-to-be-accepted-by-the-linode-vpc-subnet-api"
   }
 
   expect_failures = [var.label]

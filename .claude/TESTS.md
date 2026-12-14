@@ -54,8 +54,7 @@ Each test builds a scratch git repository in bats' own temporary directory,
 so nothing touches the working tree. `terraform` and `terraform-docs` are
 stubbed on `PATH`; the protected-twins suite needs GNU diff and the
 `en_US.UTF-8` locale. CI's `checks` job runs them, after checking that each
-`bin/` script has a suite and that the test count has not fallen below
-`MIN_TESTS` in `ci.yml`:
+`bin/` script has a suite and that each suite holds at least one test:
 
 ```sh
 bats tests/shell/test_*.bats

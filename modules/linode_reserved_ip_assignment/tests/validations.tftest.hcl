@@ -1,6 +1,6 @@
 # Plan-only tests for the linode_reserved_ip_assignment module. command = plan
-# never creates real infrastructure; mock_provider satisfies provider config so
-# no Linode token is needed. Run:
+# never creates real infrastructure; mock_provider satisfies provider config
+# so no Linode token is needed. Run:
 # terraform -chdir=modules/linode_reserved_ip_assignment test
 
 mock_provider "linode" {}

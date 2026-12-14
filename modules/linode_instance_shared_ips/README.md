@@ -66,6 +66,6 @@ No modules.
 - The IP addresses must already be allocated on the account (e.g. reserved IPs
   or addresses assigned to another Linode); this resource only shares existing
   addresses, it does not allocate new ones.
-- The set of `addresses` is authoritative — the shared set is replaced to match
-  on each apply, so list every address that should remain shared.
+- The set of `addresses` is authoritative — the shared set is replaced to
+  match on each apply, so list every address that should remain shared.
 - The resource `id` is the target Linode's ID, not a distinct identifier.

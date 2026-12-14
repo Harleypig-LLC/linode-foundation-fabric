@@ -81,7 +81,8 @@ No modules.
 
 - The `cluster_id` must reference an existing LKE cluster; this module manages
   only the pool, not the cluster itself.
-- Set either `node_count` (a fixed size) or `autoscaler` (a min/max range); the
-  autoscaler manages `node_count` when enabled, so it becomes a computed value.
+- Set either `node_count` (a fixed size) or `autoscaler` (a min/max range);
+  the autoscaler manages `node_count` when enabled, so it becomes a computed
+  value.
 - `k8s_version` and `update_strategy` apply to LKE enterprise only and may not
   be available to all users.

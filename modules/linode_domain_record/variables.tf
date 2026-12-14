@@ -67,8 +67,8 @@ variable "records" {
     error_message = "port, when set, must be between 0 and 65535."
   }
 
-  # ttl_sec is optional; null (omitted) is allowed, otherwise it must be one of
-  # Linode's accepted intervals.
+  # ttl_sec is optional; null (omitted) is allowed, otherwise it must be one
+  # of Linode's accepted intervals.
   validation {
     condition = alltrue([
       for obj in values(var.records) :

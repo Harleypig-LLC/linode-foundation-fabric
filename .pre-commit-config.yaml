@@ -1,8 +1,8 @@
 # Check-only pre-commit hooks (the non-modifying gate). Auto-fixers live in
 # .pre-commit-config-fix.yaml — run that once as a prep step, then this to
-# confirm clean (the fix-then-check discipline in the global rules/pre-commit.md).
-# terraform validate/test run in CI; here we run fmt-check, the terraform QA
-# gates, and the cross-cutting safety hooks.
+# confirm clean (the fix-then-check discipline in the global
+# rules/pre-commit.md). terraform validate/test run in CI; here we run
+# fmt-check, the terraform QA gates, and the cross-cutting safety hooks.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -39,17 +39,18 @@ repos:
         pass_filenames: false
       # tflint catches what terraform validate can't (deprecated syntax,
       # undocumented/untyped variables, unpinned sources). Docker image,
-      # recursive over modules/, reading .tflint.hcl (bundled terraform ruleset,
-      # recommended preset). No --init / no --deep — credential-free.
+      # recursive over modules/, reading .tflint.hcl (bundled terraform
+      # ruleset, recommended preset). No --init / no --deep — credential-free.
       - id: tflint
         name: tflint --recursive (docker)
         language: docker_image
         entry: ghcr.io/terraform-linters/tflint:v0.66.0@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc --recursive --no-color
         files: \.tf$
         pass_filenames: false
-      # Module READMEs are terraform-docs-generated (bin/build-docs). This gate
-      # fails if any is stale vs its .tf — non-modifying (terraform-docs
-      # --output-check via bin/build-docs --check). Regenerate: bin/build-docs.
+      # Module READMEs are terraform-docs-generated (bin/build-docs). This
+      # gate fails if any is stale vs its .tf — non-modifying (terraform-docs
+      # --output-check via bin/build-docs --check). Regenerate:
+      # bin/build-docs.
       - id: terraform-docs-check
         name: terraform-docs READMEs up to date
         language: script

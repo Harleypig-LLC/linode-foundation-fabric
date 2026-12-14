@@ -93,9 +93,9 @@ resource "linode_instance" "instance" {
     # prevent_destroy fail the plan. A deliberate rebuild is in the README.
     #
     # root_pass is not ForceNew, but the provider applies a change by powering
-    # the server off, resetting the password and booting it again, so a drifted
-    # or regenerated value would take the server down on an ordinary apply. It
-    # is the initial password; rotating it is the host's job.
+    # the server off, resetting the password and booting it again, so a
+    # drifted or regenerated value would take the server down on an ordinary
+    # apply. It is the initial password; rotating it is the host's job.
     #
     # network_helper is read at creation only and never read back; later
     # changes go through the Linode's interface settings, not a rebuild.

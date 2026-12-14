@@ -69,7 +69,8 @@ run "rejects_invalid_domain_grant" {
   command = plan
 
   variables {
-    domain_grant = [{ id = 1, permissions = "admin" }] # only read_only or read_write
+    # only read_only or read_write
+    domain_grant = [{ id = 1, permissions = "admin" }]
   }
 
   expect_failures = [var.domain_grant]
@@ -79,7 +80,8 @@ run "rejects_invalid_firewall_grant" {
   command = plan
 
   variables {
-    firewall_grant = [{ id = 1, permissions = "admin" }] # only read_only or read_write
+    # only read_only or read_write
+    firewall_grant = [{ id = 1, permissions = "admin" }]
   }
 
   expect_failures = [var.firewall_grant]
@@ -89,7 +91,8 @@ run "rejects_invalid_image_grant" {
   command = plan
 
   variables {
-    image_grant = [{ id = 1, permissions = "admin" }] # only read_only or read_write
+    # only read_only or read_write
+    image_grant = [{ id = 1, permissions = "admin" }]
   }
 
   expect_failures = [var.image_grant]
@@ -99,7 +102,8 @@ run "rejects_invalid_linode_grant" {
   command = plan
 
   variables {
-    linode_grant = [{ id = 1, permissions = "admin" }] # only read_only or read_write
+    # only read_only or read_write
+    linode_grant = [{ id = 1, permissions = "admin" }]
   }
 
   expect_failures = [var.linode_grant]
@@ -109,7 +113,8 @@ run "rejects_invalid_longview_grant" {
   command = plan
 
   variables {
-    longview_grant = [{ id = 1, permissions = "admin" }] # only read_only or read_write
+    # only read_only or read_write
+    longview_grant = [{ id = 1, permissions = "admin" }]
   }
 
   expect_failures = [var.longview_grant]
@@ -119,7 +124,8 @@ run "rejects_invalid_nodebalancer_grant" {
   command = plan
 
   variables {
-    nodebalancer_grant = [{ id = 1, permissions = "admin" }] # only read_only or read_write
+    # only read_only or read_write
+    nodebalancer_grant = [{ id = 1, permissions = "admin" }]
   }
 
   expect_failures = [var.nodebalancer_grant]
@@ -129,7 +135,8 @@ run "rejects_invalid_stackscript_grant" {
   command = plan
 
   variables {
-    stackscript_grant = [{ id = 1, permissions = "admin" }] # only read_only or read_write
+    # only read_only or read_write
+    stackscript_grant = [{ id = 1, permissions = "admin" }]
   }
 
   expect_failures = [var.stackscript_grant]
@@ -139,7 +146,8 @@ run "rejects_invalid_volume_grant" {
   command = plan
 
   variables {
-    volume_grant = [{ id = 1, permissions = "admin" }] # only read_only or read_write
+    # only read_only or read_write
+    volume_grant = [{ id = 1, permissions = "admin" }]
   }
 
   expect_failures = [var.volume_grant]
@@ -149,7 +157,8 @@ run "rejects_negative_grant_id" {
   command = plan
 
   variables {
-    vpc_grant = [{ id = -1, permissions = "read_only" }] # entity id must be positive
+    # entity id must be positive
+    vpc_grant = [{ id = -1, permissions = "read_only" }]
   }
 
   expect_failures = [var.vpc_grant]

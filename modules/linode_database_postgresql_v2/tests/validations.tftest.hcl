@@ -1,7 +1,7 @@
 # Plan-only tests for the linode_database_postgresql_v2 module. command = plan
-# never creates real infrastructure; mock_provider satisfies provider config so
-# no Linode token is needed.
-# Run: terraform -chdir=modules/linode_database_postgresql_v2 test
+# never creates real infrastructure; mock_provider satisfies provider config
+# so no Linode token is needed. Run:
+# terraform -chdir=modules/linode_database_postgresql_v2 test
 
 mock_provider "linode" {}
 
@@ -121,7 +121,8 @@ run "rejects_bad_private_network" {
   command = plan
 
   variables {
-    private_network = { subnet_id = 0, vpc_id = 1 } # subnet_id must be positive
+    # subnet_id must be positive
+    private_network = { subnet_id = 0, vpc_id = 1 }
   }
 
   expect_failures = [var.private_network]
@@ -181,7 +182,8 @@ run "rejects_bad_stat_statements_track" {
   command = plan
 
   variables {
-    engine_config_pg_pg_stat_statements_track = "invalid" # must be top/all/none
+    # must be top/all/none
+    engine_config_pg_pg_stat_statements_track = "invalid"
   }
 
   expect_failures = [var.engine_config_pg_pg_stat_statements_track]

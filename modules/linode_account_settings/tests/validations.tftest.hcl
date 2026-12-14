@@ -1,6 +1,7 @@
 # Plan-only tests for the linode_account_settings module. command = plan never
 # creates real infrastructure; mock_provider satisfies provider config so no
-# Linode token is needed. Run: terraform -chdir=modules/linode_account_settings test
+# Linode token is needed. Run:
+# terraform -chdir=modules/linode_account_settings test
 
 mock_provider "linode" {}
 

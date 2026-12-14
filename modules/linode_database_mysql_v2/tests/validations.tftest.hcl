@@ -121,7 +121,8 @@ run "rejects_invalid_change_buffer_max_size" {
   command = plan
 
   variables {
-    engine_config_mysql_innodb_change_buffer_max_size = 150 # percentage must be 0-100
+    # percentage must be 0-100
+    engine_config_mysql_innodb_change_buffer_max_size = 150
   }
 
   expect_failures = [var.engine_config_mysql_innodb_change_buffer_max_size]

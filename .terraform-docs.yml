@@ -3,9 +3,10 @@
 # Resources tables (all sections, the default). bin/build-docs runs
 # terraform-docs with this config once per module; it is the only config.
 #
-# Not recursive: modules/ holds flat, sibling modules (not a main module with a
-# modules/ subdir). bin/build-docs invokes terraform-docs once per module, so
-# recursion would only mis-document each module's tests/ dir as a submodule.
+# Not recursive: modules/ holds flat, sibling modules (not a main module with
+# a modules/ subdir). bin/build-docs invokes terraform-docs once per module,
+# so recursion would only mis-document each module's tests/ dir as a
+# submodule.
 formatter: markdown table
 
 output:

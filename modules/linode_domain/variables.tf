@@ -37,8 +37,9 @@ variable "domains" {
     error_message = "Each tag must be 3-50 characters and contain only alphanumeric characters, colons, hyphens, and underscores."
   }
 
-  # ttl_sec / retry_sec / expire_sec / refresh_sec are optional; null (omitted)
-  # is allowed, otherwise the value must be one of Linode's accepted intervals.
+  # ttl_sec / retry_sec / expire_sec / refresh_sec are optional; null
+  # (omitted) is allowed, otherwise the value must be one of Linode's accepted
+  # intervals.
   validation {
     condition = alltrue([
       for obj in values(var.domains) :

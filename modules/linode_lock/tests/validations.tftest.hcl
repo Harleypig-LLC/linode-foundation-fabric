@@ -1,7 +1,6 @@
-# Plan-only tests for the linode_lock module. command = plan never creates real
-# infrastructure; mock_provider satisfies provider config so no Linode token is
-# needed. Run:
-# terraform -chdir=modules/linode_lock test
+# Plan-only tests for the linode_lock module. command = plan never creates
+# real infrastructure; mock_provider satisfies provider config so no Linode
+# token is needed. Run: terraform -chdir=modules/linode_lock test
 
 mock_provider "linode" {}
 

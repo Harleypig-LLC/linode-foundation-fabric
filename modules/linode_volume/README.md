@@ -1,6 +1,7 @@
 # Linode Volume Terraform Module
 
-This module creates and manages Linode volumes with optional attachment to instances.
+This module creates and manages Linode volumes with optional attachment to
+instances.
 
 ## Usage
 
@@ -22,14 +23,17 @@ This module supports volume resizing by updating the `size` parameter.
 
 ### Restrictions
 
-- **Volumes can only be increased in size** - Linode does not support shrinking volumes
+- **Volumes can only be increased in size** - Linode does not support
+  shrinking volumes
 - Minimum size: 10 GB
 - Maximum size: 10,240 GB (10 TB)
 - Resizing can be performed while the volume is attached and in use
 
 ### Filesystem Expansion
 
-**Note**: If using the golden image with automatic volume management, filesystem expansion is handled automatically. The system detects volume resizes and expands the filesystem without manual intervention.
+**Note**: If using the golden image with automatic volume management,
+filesystem expansion is handled automatically. The system detects volume
+resizes and expands the filesystem without manual intervention.
 
 For manual expansion (if not using the golden image):
 
@@ -123,7 +127,8 @@ No modules.
 
 ## Notes
 
-- Volumes created without a `linode_id` are unattached and can be attached later
+- Volumes created without a `linode_id` are unattached and can be attached
+  later
 - Use `linode_volume_attachment` resource for attaching existing volumes
 - Volume labels must be unique within your Linode account
 - Filesystem expansion after resizing must be handled separately
