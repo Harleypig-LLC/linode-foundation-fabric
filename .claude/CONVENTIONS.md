@@ -68,11 +68,11 @@ Linode credentials (it only downloads the provider schema).
 
 **OpenTofu is supported too.** Every module and example runs under `tofu`
 (the `required_version` constraint admits OpenTofu >= 1.11; 1.13.11, pinned
-in CI as `TOFU_VERSION`, is the release tested), and `tofu init` fetches `linode/linode` from the OpenTofu
-registry. The modules use no feature only one tool has, and gain none: a
-module stays plain HCL both tools accept. The two tools share each
-directory's `.terraform/` and lock file, so run `init` again after switching
-tools (`bin/test-modules` always does).
+in CI as `TOFU_VERSION`, is the release tested), and `tofu init` fetches
+`linode/linode` from the OpenTofu registry. The modules use no feature only
+one tool has, and gain none: a module stays plain HCL both tools accept. The
+two tools share each directory's `.terraform/` and lock file, so run `init`
+again after switching tools (`bin/test-modules` always does).
 
 - **tflint** (`.tflint.hcl`, bundled terraform ruleset, recommended preset; no
   `--init`/`--deep`) — credential-free.

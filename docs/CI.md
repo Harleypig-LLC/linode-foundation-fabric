@@ -1,10 +1,9 @@
 # Continuous integration
 
 CI is one GitHub Actions workflow, `.github/workflows/ci.yml`. It runs on
-every pull request and on every push to `master`. Its `checks` and
-`terraform` jobs are required checks on `master`; the `opentofu` job is not
-yet. No job needs a Linode token: nothing here creates real
-infrastructure.
+every pull request and on every push to `master`. Its `checks`, `terraform`
+and `opentofu` jobs are all required checks on `master`. No job needs a
+Linode token: nothing here creates real infrastructure.
 
 A newer push to a pull request cancels the run still going on an older one.
 A push to `master` is never cancelled. Each job stops after 15 minutes; a
