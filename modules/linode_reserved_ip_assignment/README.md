@@ -75,8 +75,8 @@ No modules.
 - The `address` must be an IPv4 address that is **already reserved** on the
   account; this resource assigns an existing reservation to a Linode, it does
   not create the reservation itself.
-- Setting `apply_immediately = true` reboots the instance to update its network
-  interfaces. This is not affected by the `skip_implicit_reboots` provider
-  argument.
+- Setting `apply_immediately = true` reboots the instance to update its
+  network interfaces. This is not affected by the `skip_implicit_reboots`
+  provider argument.
 - `public` and `apply_immediately` are computed when not set, so leaving them
   `null` defers to the provider/account default.

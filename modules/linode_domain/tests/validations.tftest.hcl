@@ -2,8 +2,9 @@
 # real infrastructure; mock_provider satisfies provider config so no Linode
 # token is needed. Run: terraform -chdir=modules/linode_domain test
 #
-# Note: the *_sec fields are `optional` and null-safe — an omitted field (null)
-# is accepted; a non-null value must be one of the allowed Linode intervals.
+# Note: the *_sec fields are `optional` and null-safe — an omitted field
+# (null) is accepted; a non-null value must be one of the allowed Linode
+# intervals.
 
 mock_provider "linode" {}
 

@@ -1,7 +1,7 @@
 # Plan-only tests for the optional create-time `ipv4` input. command = plan
-# never creates real infrastructure; mock_provider satisfies provider config so
-# no Linode token is needed. Mirrors ../linode_instance: ignore_changes does
-# not touch a create. Run:
+# never creates real infrastructure; mock_provider satisfies provider config
+# so no Linode token is needed. Mirrors ../linode_instance: ignore_changes
+# does not touch a create. Run:
 # terraform -chdir=modules/linode_instance_protected test
 #
 # `ipv4` is Optional + Computed on the provider side. The mock supplies a

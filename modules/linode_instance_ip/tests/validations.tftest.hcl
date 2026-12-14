@@ -1,6 +1,7 @@
 # Plan-only tests for the linode_instance_ip module. command = plan never
 # creates real infrastructure; mock_provider satisfies provider config so no
-# Linode token is needed. Run: terraform -chdir=modules/linode_instance_ip test
+# Linode token is needed. Run:
+# terraform -chdir=modules/linode_instance_ip test
 
 mock_provider "linode" {}
 

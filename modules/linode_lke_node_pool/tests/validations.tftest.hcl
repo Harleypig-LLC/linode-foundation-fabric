@@ -1,6 +1,7 @@
 # Plan-only tests for the linode_lke_node_pool module. command = plan never
 # creates real infrastructure; mock_provider satisfies provider config so no
-# Linode token is needed. Run: terraform -chdir=modules/linode_lke_node_pool test
+# Linode token is needed. Run:
+# terraform -chdir=modules/linode_lke_node_pool test
 
 mock_provider "linode" {}
 

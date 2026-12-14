@@ -69,11 +69,12 @@ No modules.
 
 - `placement_group_type` is currently limited to `anti_affinity:local`, which
   spreads member Linodes across separate physical hosts within the region.
-- `placement_group_policy` (`strict` or `flexible`) governs whether new members
-  may be assigned when the group cannot remain fully compliant; it is
+- `placement_group_policy` (`strict` or `flexible`) governs whether new
+  members may be assigned when the group cannot remain fully compliant; it is
   provider-computed when omitted.
 - Member Linodes are attached to the group elsewhere (on the instance or via
   the placement-group assignment resource); this module only manages the group
-  itself. The computed `members` and `is_compliant` outputs reflect that state.
+  itself. The computed `members` and `is_compliant` outputs reflect that
+  state.
 - Label must be unique within your Linode account and cannot be changed to a
   region-incompatible value after creation.

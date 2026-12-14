@@ -77,9 +77,10 @@ No modules.
 ## Notes
 
 - **Early access / beta API.** The resource is early access and targets the
-  beta API. Set `api_version = "v4beta"` on the `linode` provider (see *Usage*);
-  without it the provider warns "Non-Beta Target API Version" and the lock may
-  not apply. Being early access, the resource's schema may change.
+  beta API. Set `api_version = "v4beta"` on the `linode` provider (see
+  *Usage*); without it the provider warns "Non-Beta Target API Version" and
+  the lock may not apply. Being early access, the resource's schema may
+  change.
 - **Only unrestricted (full-access) users can create or delete locks.** A
   restricted user/token cannot manage locks even with read/write on the
   resource.
@@ -93,4 +94,5 @@ No modules.
   including `terraform destroy` or a plan that forces its replacement. To
   intentionally remove the entity, destroy this `linode_lock` first, then the
   entity. That is the safety feature working as intended.
-- Import an existing lock by its ID: `terraform import linode_lock.this 1234567`.
+- Import an existing lock by its ID:
+  `terraform import linode_lock.this 1234567`.

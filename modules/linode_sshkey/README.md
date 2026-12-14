@@ -62,4 +62,5 @@ No modules.
 
 - Linode SSH keys are account-level (under your Profile), not per-instance.
 - `ssh_key` must be a public key; the module never generates one.
-- Reference the key on an instance via `authorized_keys = [module.sshkey.ssh_key]`.
+- Reference the key on an instance via
+  `authorized_keys = [module.sshkey.ssh_key]`.

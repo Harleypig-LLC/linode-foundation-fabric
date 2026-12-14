@@ -1,8 +1,8 @@
 # Linode IPv6 Range Terraform Module
 
 This module creates and manages a Linode IPv6 range, assigning a routed /56 or
-/64 pool to a Linode instance (via `linode_id`) or to an existing SLAAC address
-(via `route_target`).
+/64 pool to a Linode instance (via `linode_id`) or to an existing SLAAC
+address (via `route_target`).
 
 ## Usage
 
@@ -70,5 +70,5 @@ No modules.
   it to an existing IPv6 SLAAC address. Leaving `route_target` unset lets the
   provider compute it from the assigned Linode.
 - Only prefix lengths of 56 and 64 are supported by the Linode API.
-- `region` is derived from the assigned Linode and is exposed as an output, not
-  an input.
+- `region` is derived from the assigned Linode and is exposed as an output,
+  not an input.

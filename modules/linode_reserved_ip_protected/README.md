@@ -1,11 +1,12 @@
 # Linode Reserved IP (Protected) Terraform Module
 
 The `prevent_destroy` variant of
-[`../linode_reserved_ip`](../linode_reserved_ip). It is identical to the base module in every input, output, and resource. The
-only difference is a `lifecycle { prevent_destroy = true }` guard on the
-reservation, so Terraform **refuses to destroy or replace it** and errors on
-any plan that would. Use it for an address that must survive: one that DNS
-points at, or that an instance is created on.
+[`../linode_reserved_ip`](../linode_reserved_ip). It is identical to the base
+module in every input, output, and resource. The only difference is a
+`lifecycle { prevent_destroy = true }` guard on the reservation, so Terraform
+**refuses to destroy or replace it** and errors on any plan that would. Use it
+for an address that must survive: one that DNS points at, or that an instance
+is created on.
 
 ## Usage
 

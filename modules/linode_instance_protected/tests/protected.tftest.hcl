@@ -211,7 +211,8 @@ run "interface_generation_change_still_plans" {
 
   variables {
     interface_generation = "linode"
-    firewall_id          = null # refused alongside linode; see interfaces.tftest.hcl
+    # refused alongside linode; see interfaces.tftest.hcl
+    firewall_id = null
   }
 
   assert {

@@ -164,8 +164,9 @@ No modules.
 - Each rule's `protocol` is one of `TCP`, `UDP`, `ICMP`; `ICMP` rules must not
   specify `ports` (the Linode API rejects them — the module validates this).
 - A firewall governs devices via the inline `linodes` / `nodebalancers` /
-  `interfaces` attributes, each null by default (see *Device lists*). For independent device lifecycle management, Linode also offers a
-  separate `linode_firewall_device` resource; this module manages devices
-  inline (one resource per module, per the repo convention).
+  `interfaces` attributes, each null by default (see *Device lists*). For
+  independent device lifecycle management, Linode also offers a separate
+  `linode_firewall_device` resource; this module manages devices inline (one
+  resource per module, per the repo convention).
 - Tests are plan-only (`tests/validations.tftest.hcl`, `mock_provider`): they
   need no Linode token and create no infrastructure.

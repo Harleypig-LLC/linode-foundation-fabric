@@ -1,6 +1,6 @@
 # Plan-only tests for the module's outputs. command = plan never creates real
-# infrastructure; mock_provider satisfies provider config so no Linode token is
-# needed. Run: terraform -chdir=modules/linode_instance test
+# infrastructure; mock_provider satisfies provider config so no Linode token
+# is needed. Run: terraform -chdir=modules/linode_instance test
 #
 # The mock supplies the computed attributes at plan time
 # (override_during = plan). The private address sorts before the public one,

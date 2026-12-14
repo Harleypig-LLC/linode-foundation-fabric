@@ -80,5 +80,5 @@ No modules.
   unrestricted user has full account access regardless of grants.
 - `id` is the username — Linode users are keyed by their username, not a
   numeric id.
-- Deleting this resource removes the user from the account; recreate carefully,
-  as the user's grants and any pending invitation are lost.
+- Deleting this resource removes the user from the account; recreate
+  carefully, as the user's grants and any pending invitation are lost.

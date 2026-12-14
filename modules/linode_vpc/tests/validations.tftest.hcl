@@ -42,7 +42,8 @@ run "rejects_label_too_long" {
   command = plan
 
   variables {
-    label = "a012345678901234567890123456789012345678901234567890123456789012345" # 66 chars, over the 64 max
+    # 66 chars, over the 64 max
+    label = "a012345678901234567890123456789012345678901234567890123456789012345"
   }
 
   expect_failures = [var.label]
@@ -88,7 +89,8 @@ run "rejects_multiple_ipv6" {
   command = plan
 
   variables {
-    ipv6 = [{ range = "auto" }, { range = "auto" }] # at most one block allowed
+    # at most one block allowed
+    ipv6 = [{ range = "auto" }, { range = "auto" }]
   }
 
   expect_failures = [var.ipv6]

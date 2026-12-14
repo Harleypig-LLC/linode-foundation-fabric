@@ -72,6 +72,6 @@ No modules.
   place — changing it forces replacement.
 - `label` accepts only ASCII letters, digits, and dashes (1-64 characters);
   underscores are rejected, unlike some other Linode resources.
-- The `ipv6.allocation_class` argument is write-only (ephemeral): it is sent on
-  create but never stored in state or read back. The allocated prefix is
+- The `ipv6.allocation_class` argument is write-only (ephemeral): it is sent
+  on create but never stored in state or read back. The allocated prefix is
   surfaced through the `ipv6` output's computed `allocated_range`.

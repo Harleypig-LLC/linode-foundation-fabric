@@ -1,4 +1,5 @@
-# Terraform working files — state lives in consumers; lockfiles are per-consumer.
+# Terraform working files — state lives in consumers; lockfiles are
+# per-consumer.
 .terraform/
 .terraform.lock.hcl
 *.tfstate

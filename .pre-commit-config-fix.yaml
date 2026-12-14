@@ -1,9 +1,9 @@
 # Auto-fixing pre-commit hooks (modifying). Run ONCE as a prep step before
 # committing:
 #   pre-commit run --all-files --config .pre-commit-config-fix.yaml
-# then run the check config. Never mid-session, per the global rules/pre-commit.md.
-# Dependabot updates .pre-commit-config.yaml only: keep the revs here level
-# with it by hand.
+# then run the check config. Never mid-session, per the global
+# rules/pre-commit.md. Dependabot updates .pre-commit-config.yaml only: keep
+# the revs here level with it by hand.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -18,11 +18,12 @@ repos:
 
   - repo: local
     hooks:
-      # Regenerate each module's terraform-docs README via bin/build-docs, which
-      # explicitly passes -c .terraform-docs.yml (unlike the stock terraform_docs
-      # hook, which ignores it) so the generated block keeps its markdownlint
-      # capture/disable/restore wrapper. Mirrors terraform-docs-check in the
-      # check config — one code path, so fix and check can't drift apart.
+      # Regenerate each module's terraform-docs README via bin/build-docs,
+      # which explicitly passes -c .terraform-docs.yml (unlike the stock
+      # terraform_docs hook, which ignores it) so the generated block keeps
+      # its markdownlint capture/disable/restore wrapper. Mirrors
+      # terraform-docs-check in the check config — one code path, so fix and
+      # check can't drift apart.
       - id: terraform-docs
         name: terraform-docs READMEs (regenerate)
         language: script

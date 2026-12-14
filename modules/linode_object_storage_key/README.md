@@ -73,6 +73,7 @@ No modules.
 - The `secret_key` is returned **only once**, at creation, and is exposed as a
   sensitive output — capture it then; the Linode API cannot retrieve it later.
 - Providing any `bucket_access` entries makes this a *limited access key* (the
-  computed `limited` output becomes `true`); omit them for an unrestricted key.
+  computed `limited` output becomes `true`); omit them for an unrestricted
+  key.
 - The `bucket_access.cluster` attribute is deprecated in favor of `region` and
   is intentionally not exposed by this module — use `region` instead.

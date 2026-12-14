@@ -24,7 +24,8 @@ run "rejects_long_label" {
   command = plan
 
   variables {
-    label = "this-label-is-far-too-long-for-an-image-and-exceeds-fifty" # more than 50 characters
+    # more than 50 characters
+    label = "this-label-is-far-too-long-for-an-image-and-exceeds-fifty"
   }
 
   expect_failures = [var.label]
@@ -98,7 +99,8 @@ run "rejects_invalid_replica_region" {
   command = plan
 
   variables {
-    replica_regions = ["us-east", "mars-1"] # mars-1 is not a valid Linode region
+    # mars-1 is not a valid Linode region
+    replica_regions = ["us-east", "mars-1"]
   }
 
   expect_failures = [var.replica_regions]

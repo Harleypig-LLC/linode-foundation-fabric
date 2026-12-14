@@ -2,9 +2,9 @@
 # real infrastructure; mock_provider satisfies provider config so no Linode
 # token is needed. Run: terraform -chdir=modules/linode_instance test
 #
-# The base variables set image for a realistic happy path. The module no longer
-# forces image: swap_size and resize_disk default to null (omitted from the
-# resource), so an image-less instance plans cleanly -- see
+# The base variables set image for a realistic happy path. The module no
+# longer forces image: swap_size and resize_disk default to null (omitted from
+# the resource), so an image-less instance plans cleanly -- see
 # "plans_without_image".
 
 mock_provider "linode" {}
@@ -28,10 +28,10 @@ run "plans_without_image" {
   command = plan
 
   # Mirror the servers/ caller, which passes null for every optional field it
-  # doesn't set: no image (so swap_size/resize_disk/stackscript_data default to
-  # null and the provider's RequiredWith(image) is not tripped), and null for
-  # the contains()-validated fields (which must accept null, not just their
-  # enum values).
+  # doesn't set: no image (so swap_size/resize_disk/stackscript_data default
+  # to null and the provider's RequiredWith(image) is not tripped), and null
+  # for the contains()-validated fields (which must accept null, not just
+  # their enum values).
   variables {
     image           = null
     migration_type  = null

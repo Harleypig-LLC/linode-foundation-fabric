@@ -1,6 +1,7 @@
 # Plan-only tests for the linode_firewall_device module. command = plan never
 # creates real infrastructure; mock_provider satisfies provider config so no
-# Linode token is needed. Run: terraform -chdir=modules/linode_firewall_device test
+# Linode token is needed. Run:
+# terraform -chdir=modules/linode_firewall_device test
 
 mock_provider "linode" {}
 
