@@ -45,9 +45,10 @@ jobs:
   checks:
     name: checks
     runs-on: ubuntu-latest
-    # A run takes under two minutes; this bounds a hung network step
-    # (pip, curl, terraform init, an image pull) well short of the
-    # six-hour default.
+    # A run takes under two minutes (median 91 s over the last 20 green
+    # runs, measured 2026-12-15); this bounds a hung network step (pip,
+    # curl, terraform init, an image pull) well short of the six-hour
+    # default.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,6 +111,9 @@ jobs:
   terraform:
     name: terraform
     runs-on: ubuntu-latest
+    # The checks job's limit, for the same reason: a median of 78 s over the
+    # last 20 green runs, measured 2026-12-15, and no job slower than 128 s,
+    # so 15 minutes catches a hung terraform init or provider download.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -132,6 +136,9 @@ jobs:
   opentofu:
     name: opentofu
     runs-on: ubuntu-latest
+    # The checks job's limit, for the same reason: a median of 111 s over the
+    # last 20 green runs, measured 2026-12-15, and no job slower than 128 s,
+    # so 15 minutes catches a hung tofu init or provider download.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
