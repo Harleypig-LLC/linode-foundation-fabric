@@ -300,7 +300,8 @@ twin_refused() {
   touch modules/linode_instance_protected/tests/a.tftest.hcl
   TF_TEARDOWN='OpenTofu encountered an error destroying resources created'
 
-  TEST_MODULES_BIN=tofu run -0 "$run_modules" modules/linode_instance_protected
+  TEST_MODULES_BIN=tofu run -0 "$run_modules" \
+    modules/linode_instance_protected
 }
 
 @test "under terraform a known directory's failed teardown fails" {
