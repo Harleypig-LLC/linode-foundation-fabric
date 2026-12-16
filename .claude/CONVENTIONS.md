@@ -87,11 +87,13 @@ again after switching tools (`bin/test-modules` always does).
 
 ## Versioning & tagging
 
-The library versions as **one unit** — a single semver `vMAJOR.MINOR.PATCH`
-covers all modules. `v0.y.z` is alpha (breakage expected, loose `y.z`); the `0
-→ 1` jump declares it stable, after which a breaking module-interface change
-requires a major bump. Tags are **annotated**, cut at the merge commit on
-`master` (the **release-tag** skill). A consumer pins a module by
+**Method: one `vX.Y.Z` tag stream for the whole repository.** Every module
+shares the one version; nothing is tagged per module. A `v0.y.z` release could
+break anything; since `v1.0.0` the library is stable here, so a breaking
+change to any module's interface (an input or output removed, renamed or
+retyped) takes a major bump. Tags are annotated and cut at the merge commit
+on `master`. **Pushing a tag triggers no workflow:** `ci.yml` has no tag
+trigger, and a release is the tag alone. A consumer pins a module by
 `?ref=vX.Y.Z`.
 
 The usage examples (`README.md`, `examples/`, the module READMEs) name the
