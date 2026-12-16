@@ -1,7 +1,6 @@
 # Check-only pre-commit hooks (the non-modifying gate). Auto-fixers live in
 # .pre-commit-config-fix.yaml — run that once as a prep step, then this to
-# confirm clean (the fix-then-check discipline in the maintainer's
-# pre-commit guidance). terraform validate/test run in CI; here we run
+# confirm clean. terraform validate/test run in CI; here we run
 # fmt-check, the terraform QA gates, and the cross-cutting safety hooks.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -74,7 +73,8 @@ repos:
       - id: yamllint
 
   # markdownlint-cli's own markdownlint-docker hook, made local so its image
-  # is pinned by tag and digest like the two above; bump it by hand.
+  # is pinned by tag and digest like the trivy and tflint images above; bump
+  # it by hand.
   - repo: local
     hooks:
       - id: markdownlint-docker

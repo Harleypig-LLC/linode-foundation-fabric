@@ -1,9 +1,9 @@
 # Auto-fixing pre-commit hooks (modifying). Run ONCE as a prep step before
 # committing:
 #   pre-commit run --all-files --config .pre-commit-config-fix.yaml
-# then run the check config. Never mid-session, per the maintainer's
-# pre-commit guidance. Dependabot updates .pre-commit-config.yaml only: keep
-# the revs here level with it by hand.
+# then run the check config. Run it before you start committing, not
+# between commits, because it rewrites files. Dependabot updates
+# .pre-commit-config.yaml only: keep the revs here level with it by hand.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

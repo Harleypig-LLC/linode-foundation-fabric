@@ -122,5 +122,5 @@ bats tests/shell/test_*.bats
 ## Coverage policy
 
 Cover the valid path **and** a failing case per validation; add a regression
-test with each bug fix (the general testing bar). A module found missing a
-validation is tracked as a GitHub issue on this repository.
+test with each bug fix. A module found missing a validation is tracked as a
+GitHub issue on this repository.

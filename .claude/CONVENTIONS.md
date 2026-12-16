@@ -94,9 +94,9 @@ again after switching tools (`bin/test-modules` always does).
 
 ## Versioning & tagging
 
-**Method: one `vX.Y.Z` tag stream for the whole repository.** Every module
-shares the one version; nothing is tagged per module. A `v0.y.z` release could
-break anything; since `v1.0.0` the library is stable here, so a breaking
+**One `vX.Y.Z` tag stream covers the whole repository.** Every module shares
+the one version; nothing is tagged per module. A `v0.y.z` release may break
+anything. From `v1.0.0` on the library is stable, so a breaking
 change to any module's interface (an input or output removed, renamed or
 retyped) takes a major bump. Tags are annotated and cut at the merge commit
 on `master`. **Pushing a tag triggers no workflow:** `ci.yml` has no tag
@@ -112,8 +112,8 @@ a ref that does not exist yet. `git grep -n 'ref=v[0-9]'` lists them.
 
 `team-managed: enabled` — substantive edits (module code, docs, tests,
 `.claude/` rules) route through the appropriate role-subagent rather than
-the orchestrator editing directly. Advisory nudge only; the team-managed
-delegation norm in the maintainer's general agent guidance says how it works.
+the orchestrator editing directly. It is an advisory nudge only; nothing
+blocks a direct edit.
 
 ## Merge policy
 
@@ -133,8 +133,8 @@ review: fmt, validate, tflint, trivy, the native tests and README currency.
 | 1 | Format | **Active** | `terraform fmt` (gated: pre-commit + CI). |
 | 2 | Lint | **Active** | `tflint --recursive` (bundled ruleset, recommended preset) gated in pre-commit + CI. |
 | 3 | Type-check | **N/A** | HCL. |
-| 4 | Code smell | **Off** | No smell or complexity tool runs or gates a change: tflint's recommended preset catches a few smells (unused declarations, deprecated syntax), and module structure is reviewed by hand when asked for. |
-| 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. Audit trail: **N/A** — the library takes no action of its own: it holds no credentials and plans only against a mock, so nothing it does needs recording or attributing. Changes applied with its modules are recorded by the consuming root configuration and the Linode account. |
+| 4 | Code smell | **Off** | No smell or complexity tool runs or gates a change, though tflint's recommended preset catches a few smells (unused declarations, deprecated syntax); module structure is reviewed by hand when asked for. |
+| 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. Audit trail: **N/A**. The library takes no action of its own; it holds no credentials and runs only against a mock, so nothing it does needs recording or attributing. Changes applied with its modules are recorded by the consuming root configuration and the Linode account. |
 | 6 | Tests | **Active** | Mock-provider `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules` under Terraform and OpenTofu; bats suites for the `bin/` scripts. See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root configuration owns real-infra testing. |

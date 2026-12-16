@@ -13,10 +13,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to a pull request cancels the run on the older one. A push
-# to master is never cancelled, so every merge commit gets a full run. A
-# scheduled run shares master's group: it is not cancelled in progress,
-# and waits behind a master run already going.
+# A newer push to a pull request cancels the run on the older one. A run
+# on master (a push or the weekly schedule) is not cancelled once it has
+# started; one still waiting behind it can be replaced by a newer run in
+# the same group, as GitHub keeps one pending run per group.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -118,9 +118,10 @@ jobs:
   terraform:
     name: terraform
     runs-on: ubuntu-latest
-    # The checks job's limit, for the same reason: a median of 78 s over the
-    # last 20 green runs, measured 2026-12-15, and no job slower than 128 s,
-    # so 15 minutes catches a hung terraform init or provider download.
+    # The same limit as the checks job, for the same reason: a median of 78 s
+    # over the last 20 green runs, measured 2026-12-15, and no job in the
+    # workflow slower than 128 s, so 15 minutes catches a hung terraform init
+    # or provider download.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -143,9 +144,10 @@ jobs:
   opentofu:
     name: opentofu
     runs-on: ubuntu-latest
-    # The checks job's limit, for the same reason: a median of 111 s over the
-    # last 20 green runs, measured 2026-12-15, and no job slower than 128 s,
-    # so 15 minutes catches a hung tofu init or provider download.
+    # The same limit as the checks job, for the same reason: a median of
+    # 111 s over the last 20 green runs, measured 2026-12-15, and no job in
+    # the workflow slower than 128 s, so 15 minutes catches a hung tofu init
+    # or provider download.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
