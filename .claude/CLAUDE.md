@@ -28,8 +28,8 @@ the published `linode/linode` provider.
 Repo conventions and the QA picture are in [CONVENTIONS.md](CONVENTIONS.md);
 the test layout in [TESTS.md](TESTS.md). Generic agent behavior — git/gh
 workflow, code style, Terraform tooling, the QA dimensions — comes from the
-maintainer's global agent config (`~/.claude/`), which this repo defers to
-except where `CONVENTIONS.md` overrides it.
+maintainer's general agent guidance, which lives outside this repository and
+which it defers to except where `CONVENTIONS.md` overrides it.
 
 @CONVENTIONS.md
 @TESTS.md

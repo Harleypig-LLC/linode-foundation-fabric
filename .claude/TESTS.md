@@ -1,7 +1,8 @@
 # linode-foundation-fabric Test Layout
 
-The global `testing.md` carries the bar (success + failure paths, a regression
-test per bug); this file records what exists here and how to run it.
+The general testing bar in the maintainer's agent guidance (success and
+failure paths, a regression test per bug) applies here; this file records what
+exists here and how to run it.
 
 ## Terraform tests: credential-free, against a mock provider
 
@@ -121,5 +122,5 @@ bats tests/shell/test_*.bats
 ## Coverage policy
 
 Cover the valid path **and** a failing case per validation; add a regression
-test with each bug fix (`testing.md`). A module found missing a validation is
-tracked as a GitHub issue on this repository.
+test with each bug fix (the general testing bar). A module found missing a
+validation is tracked as a GitHub issue on this repository.

@@ -1,7 +1,7 @@
 # Check-only pre-commit hooks (the non-modifying gate). Auto-fixers live in
 # .pre-commit-config-fix.yaml — run that once as a prep step, then this to
-# confirm clean (the fix-then-check discipline in the global
-# rules/pre-commit.md). terraform validate/test run in CI; here we run
+# confirm clean (the fix-then-check discipline in the maintainer's
+# pre-commit guidance). terraform validate/test run in CI; here we run
 # fmt-check, the terraform QA gates, and the cross-cutting safety hooks.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
