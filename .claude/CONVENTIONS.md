@@ -1,9 +1,10 @@
 # linode-foundation-fabric Conventions
 
-Repo-specific conventions. The global agent config (`~/.claude/CLAUDE.md` and
-`~/.claude/rules/*`) carries everything generic — git/gh workflow, code style,
-the QA *dimensions*, Terraform conventions. This file records only what is
-specific to **this** repo and overrides the global config where they differ.
+Repo-specific conventions. The maintainer's general agent guidance, which
+lives outside this repository, carries everything generic — git/gh workflow,
+code style, the QA *dimensions*, Terraform conventions. This file records only
+what is specific to **this** repo and overrides that guidance where they
+differ.
 
 linode-foundation-fabric is a **generic, reusable** Terraform module library
 (Cloud Foundation Fabric-style) for Linode, built on the published
@@ -58,6 +59,12 @@ below say when each one fits.
 a module stays self-contained when sourced by ref. `README.md.template` is the
 scaffold for a new module.
 
+**The provider constraint is `~> 4.10`, on purpose.** It admits every 4.x
+release from 4.10 and stops at 5.0: the modules are tested against 4.x only,
+and a major provider release may change the resources they wrap. The cap
+moves to 5.x in the change that tests the modules against it. On 2026-12-15
+the newest `linode/linode` was 4.11.0, and no 5.x release date was known.
+
 ## Toolchain — real Terraform + the Registry provider
 
 Uses a **locally installed `terraform`** (CI uses `setup-terraform`). The
@@ -87,11 +94,13 @@ again after switching tools (`bin/test-modules` always does).
 
 ## Versioning & tagging
 
-The library versions as **one unit** — a single semver `vMAJOR.MINOR.PATCH`
-covers all modules. `v0.y.z` is alpha (breakage expected, loose `y.z`); the `0
-→ 1` jump declares it stable, after which a breaking module-interface change
-requires a major bump. Tags are **annotated**, cut at the merge commit on
-`master` (the **release-tag** skill). A consumer pins a module by
+**One `vX.Y.Z` tag stream covers the whole repository.** Every module shares
+the one version; nothing is tagged per module. A `v0.y.z` release may break
+anything. From `v1.0.0` on the library is stable, so a breaking
+change to any module's interface (an input or output removed, renamed or
+retyped) takes a major bump. Tags are annotated and cut at the merge commit
+on `master`. **Pushing a tag triggers no workflow:** `ci.yml` has no tag
+trigger, and a release is the tag alone. A consumer pins a module by
 `?ref=vX.Y.Z`.
 
 The usage examples (`README.md`, `examples/`, the module READMEs) name the
@@ -103,8 +112,8 @@ a ref that does not exist yet. `git grep -n 'ref=v[0-9]'` lists them.
 
 `team-managed: enabled` — substantive edits (module code, docs, tests,
 `.claude/` rules) route through the appropriate role-subagent rather than
-the orchestrator editing directly. Advisory nudge only; see the global
-`team-managed-delegation.md` rule for the norm and its enforcement.
+the orchestrator editing directly. It is an advisory nudge only; nothing
+blocks a direct edit.
 
 ## Merge policy
 
@@ -114,16 +123,18 @@ checks are the CI jobs below.
 
 ## Quality assurance
 
-Mapped to the global `qa.md` dimensions. **Status:** Active · Planned · Off ·
-N/A. For the Terraform stack, qa-check composes **terraform-review**.
+Mapped to the QA dimensions of the maintainer's general agent guidance.
+**Status:** Active · Planned · Off · N/A · Missing (applies, nothing checks
+it, and nothing has been decided). A QA pass here includes the Terraform
+review: fmt, validate, tflint, trivy, the native tests and README currency.
 
 | # | Dimension | Status | Notes |
 |---|-----------|--------|-------|
 | 1 | Format | **Active** | `terraform fmt` (gated: pre-commit + CI). |
 | 2 | Lint | **Active** | `tflint --recursive` (bundled ruleset, recommended preset) gated in pre-commit + CI. |
 | 3 | Type-check | **N/A** | HCL. |
-| 4 | Code smell | **Off** | `arch-review` ad hoc. |
-| 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. |
+| 4 | Code smell | **Off** | No smell or complexity tool runs or gates a change, though tflint's recommended preset catches a few smells (unused declarations, deprecated syntax); module structure is reviewed by hand when asked for. |
+| 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. Audit trail: **N/A**. The library takes no action of its own; it holds no credentials and runs only against a mock, so nothing it does needs recording or attributing. Changes applied with its modules are recorded by the consuming root configuration and the Linode account. |
 | 6 | Tests | **Active** | Mock-provider `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules` under Terraform and OpenTofu; bats suites for the `bin/` scripts. See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root configuration owns real-infra testing. |
@@ -132,5 +143,6 @@ N/A. For the Terraform stack, qa-check composes **terraform-review**.
 | 11 | Reliability | **N/A** | No runtime. |
 | 12 | Build | **Active** | `terraform validate` and `tofu validate` per module (CI, provider from each tool's registry). |
 | 13 | Documentation | **Active** | terraform-docs READMEs via `bin/build-docs`, gated by `terraform-docs-check`. |
-| 14 | Code review | **Active** (informal) | PR required; solo self-merge. `/code-review` on diffs. |
-| 15 | CI | **Active** | GitHub Actions; required checks below. |
+| 14 | Code review | **Active** (informal) | PR required; solo self-merge, with an automated review pass on each diff. |
+| 15 | CI | **Active** | GitHub Actions, on every pull request, every push to `master`, and weekly on `master` (Monday 06:17 UTC) to catch an upstream Terraform or provider release that breaks the tests; required checks below. |
+| 16 | Safety | **N/A** | The library itself cannot cause harm: it moves no money, controls no device, and creates, changes or deletes nothing — its tests plan, or apply against a mock. A module's resources can be destroyed only when a consuming root configuration applies it, so that hazard is the consumer's to gate; the `_protected` twins give a caller `prevent_destroy` where it wants one. |

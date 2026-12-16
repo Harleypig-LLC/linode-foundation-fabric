@@ -1,7 +1,6 @@
-# Mirrors the maintainer's global yamllint relaxations (see
-# ~/.claude/rules/yamllint.md). Line-length is a warning, not an error, and
-# GitHub Actions `on:` keys and long tool-config lines are allowed, so the
-# gate informs without failing on cosmetic width.
+# Mirrors the maintainer's general yamllint relaxations. Line-length is a
+# warning, not an error, and GitHub Actions `on:` keys and long tool-config
+# lines are allowed, so the gate informs without failing on cosmetic width.
 extends: default
 
 rules:

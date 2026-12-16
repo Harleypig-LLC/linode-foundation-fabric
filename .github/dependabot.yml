@@ -1,11 +1,13 @@
 # Keeps the pins current. Five things it does not reach, bumped by hand:
-# the tflint and trivy images in .pre-commit-config.yaml (local docker_image
-# hooks, which the pre-commit ecosystem does not read), every rev in
-# .pre-commit-config-fix.yaml (it reads .pre-commit-config.yaml only),
-# TERRAFORM_DOCS_VERSION with its TERRAFORM_DOCS_SHA256 in ci.yml (installed
-# by URL), PRE_COMMIT_VERSION in ci.yml (installed with pip, which has no
-# manifest here), and TOFU_VERSION with its TOFU_SHA256 in ci.yml (inputs
-# to setup-opentofu, which no ecosystem reads).
+# the docker_image hooks (the tflint, trivy, markdownlint and actionlint
+# images in .pre-commit-config.yaml, and markdownlint again in
+# .pre-commit-config-fix.yaml), which the pre-commit ecosystem does not
+# read; every rev in .pre-commit-config-fix.yaml (it reads
+# .pre-commit-config.yaml only); TERRAFORM_DOCS_VERSION with its
+# TERRAFORM_DOCS_SHA256 in ci.yml (installed by URL); PRE_COMMIT_VERSION in
+# ci.yml (installed with pip, which has no manifest here); and TOFU_VERSION
+# with its TOFU_SHA256 in ci.yml (inputs to setup-opentofu, which no
+# ecosystem reads).
 version: 2
 updates:
   - package-ecosystem: github-actions
