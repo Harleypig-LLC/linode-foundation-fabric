@@ -10,7 +10,7 @@ of band.
 
 ```hcl
 module "state_bucket" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_object_storage_bucket?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_object_storage_bucket?ref=v3.3.0"
 
   region = "us-east"
   label  = "example-terraform-state"

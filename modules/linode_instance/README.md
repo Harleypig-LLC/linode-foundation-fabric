@@ -19,13 +19,13 @@ Linode assigns the instance's address exactly as before.
 
 ```hcl
 module "reserved_ip" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip_protected?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip_protected?ref=v3.3.0"
 
   region = "us-east"
 }
 
 module "instance" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance?ref=v3.3.0"
 
   region = "us-east"
   type   = "g6-nanode-1"

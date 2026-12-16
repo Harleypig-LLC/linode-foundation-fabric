@@ -24,7 +24,7 @@ next Ubuntu LTS, for example, would otherwise plan exactly that.
 
 ```hcl
 module "boot_disk" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_disk_protected?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_disk_protected?ref=v3.3.0"
 
   linode_id        = module.instance.instance_id
   label            = "web-1-boot"

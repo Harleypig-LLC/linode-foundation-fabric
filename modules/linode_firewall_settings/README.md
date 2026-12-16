@@ -8,7 +8,7 @@ public/VPC interfaces. It wraps a single `linode_firewall_settings` resource.
 
 ```hcl
 module "firewall_settings" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_settings?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_settings?ref=v3.3.0"
 
   default_firewall_ids = {
     linode           = 12345

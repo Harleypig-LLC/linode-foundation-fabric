@@ -12,7 +12,7 @@ inbound unless a rule allows it) and `outbound_policy = "ACCEPT"`.
 
 ```hcl
 module "web_firewall" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall?ref=v3.3.0"
 
   label   = "example-web"
   linodes = [12345] # the instance(s) to govern

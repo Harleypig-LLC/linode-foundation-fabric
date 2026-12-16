@@ -8,7 +8,7 @@ provisioning.
 
 ```hcl
 module "stackscript" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_stackscript?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_stackscript?ref=v3.3.0"
 
   label       = "example-stackscript"
   description = "Installs and configures example software on first boot."

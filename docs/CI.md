@@ -89,9 +89,10 @@ The same loop under OpenTofu, at the exact release `TOFU_VERSION` pins in
 `ci.yml` (1.13.11), installed by `opentofu/setup-opentofu` and checked
 against the pinned `TOFU_SHA256`. It checks formatting with
 `tofu fmt -check -recursive`, which also reads the `.tofutest.hcl` files
-`terraform fmt` skips, then runs `TEST_MODULES_BIN=tofu bin/test-modules`. Its failures read as the
-`terraform` job's do, with `tofu` in place of `terraform`; `init` fetches
-the provider from the OpenTofu registry instead.
+`terraform fmt` skips, then runs `TEST_MODULES_BIN=tofu bin/test-modules`.
+Its failures read as the `terraform` job's do, with `tofu` in place of
+`terraform`; `init` fetches the provider from the OpenTofu registry
+instead.
 
 Its teardown of the two protected modules' apply-based tests prints
 `Resource instance cannot be destroyed` and leaves an `errored_test.tfstate`

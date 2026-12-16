@@ -8,7 +8,7 @@ address (via `route_target`).
 
 ```hcl
 module "ipv6_range" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_ipv6_range?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_ipv6_range?ref=v3.3.0"
 
   prefix_length = 64
   linode_id     = 12345

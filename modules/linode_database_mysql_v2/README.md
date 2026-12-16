@@ -8,7 +8,7 @@ maintenance-window, VPC, and access-list options as validated inputs.
 
 ```hcl
 module "database_mysql_v2" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_database_mysql_v2?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_database_mysql_v2?ref=v3.3.0"
 
   label     = "app-mysql-db"
   engine_id = "mysql/8"

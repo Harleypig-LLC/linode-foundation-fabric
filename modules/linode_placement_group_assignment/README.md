@@ -8,7 +8,7 @@ multiple assignments with its own `for_each`.
 
 ```hcl
 module "placement_group_assignment" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_placement_group_assignment?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_placement_group_assignment?ref=v3.3.0"
 
   placement_group_id = 12345
   linode_id          = 67890

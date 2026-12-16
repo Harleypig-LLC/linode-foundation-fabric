@@ -6,14 +6,16 @@
 # interface_generation is Optional + Computed on the provider side. The mock
 # supplies a computed value at plan time (override_during = plan), so the
 # planned value tells the two paths apart: unset, the provider's value stands
-# (the module sent nothing); set, the configured value wins.
+# (the module sent nothing); set, the configured value wins. The mock value
+# is neither API value, so a run that sets either one fails if the module
+# drops it.
 
 mock_provider "linode" {
   override_during = plan
 
   mock_resource "linode_instance" {
     defaults = {
-      interface_generation = "legacy_config"
+      interface_generation = "provider_default"
       ipv4                 = ["198.51.100.10"]
     }
   }
@@ -28,7 +30,7 @@ run "interface_generation_unset_leaves_choice_to_account" {
   command = plan
 
   assert {
-    condition     = linode_instance.instance.interface_generation == "legacy_config"
+    condition     = linode_instance.instance.interface_generation == "provider_default"
     error_message = "with interface_generation unset the module must not send it; the provider-computed value should stand"
   }
 
@@ -170,7 +172,7 @@ run "interface_generation_output_reports_computed_value" {
   command = plan
 
   assert {
-    condition     = output.interface_generation == "legacy_config"
+    condition     = output.interface_generation == "provider_default"
     error_message = "with the input unset the output should carry the provider's computed value"
   }
 }

@@ -12,7 +12,7 @@ is created on.
 
 ```hcl
 module "reserved_ip" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip_protected?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip_protected?ref=v3.3.0"
 
   region = "us-east"
   tags   = ["prod", "web"]

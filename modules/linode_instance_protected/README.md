@@ -22,7 +22,7 @@ marks it `ForceNew`, and with the base module one `yes` deletes the server.
 
 ```hcl
 module "web" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_protected?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_protected?ref=v3.3.0"
 
   label           = "web-1"
   region          = "us-east"

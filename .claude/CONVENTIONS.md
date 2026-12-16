@@ -94,6 +94,11 @@ requires a major bump. Tags are **annotated**, cut at the merge commit on
 `master` (the **release-tag** skill). A consumer pins a module by
 `?ref=vX.Y.Z`.
 
+The usage examples (`README.md`, `examples/`, the module READMEs) name the
+release about to be cut, not the newest existing tag. They are bumped in the
+last pull request before a tag, so between that merge and the tag they name
+a ref that does not exist yet. `git grep -n 'ref=v[0-9]'` lists them.
+
 ## Team-managed delegation
 
 `team-managed: enabled` — substantive edits (module code, docs, tests,
