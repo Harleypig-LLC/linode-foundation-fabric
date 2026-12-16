@@ -31,7 +31,13 @@ repos:
         files: (\.tf|\.terraform-docs\.yml)$
         pass_filenames: false
 
-  - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.50.1
+  # markdownlint-cli's own markdownlint-fix-docker hook, made local so its
+  # image is pinned by tag and digest, the same image as markdownlint-docker
+  # in the check config; bump the two together, by hand.
+  - repo: local
     hooks:
       - id: markdownlint-fix-docker
+        name: markdownlint-fix-docker
+        language: docker_image
+        entry: ghcr.io/igorshubovych/markdownlint-cli:v0.50.1@sha256:a5c590cf2782823187f45dc49c40c0e51c7343133b0a3a49b293767e58f88767 --fix
+        types: [markdown]

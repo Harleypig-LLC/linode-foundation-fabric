@@ -27,7 +27,8 @@ repos:
 
   - repo: local
     hooks:
-      # The two images below are pinned by tag and digest. Dependabot's
+      # The two images below are pinned by tag and digest, as are the
+      # markdownlint and actionlint images further down. Dependabot's
       # pre-commit ecosystem does not read local hooks, so bump them by hand.
       # trivy config — terraform misconfiguration scan (Docker image, static).
       # Pulled from the trivy project's own GitHub registry, not Docker Hub.
@@ -72,19 +73,30 @@ repos:
     hooks:
       - id: yamllint
 
-  - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.50.1
+  # markdownlint-cli's own markdownlint-docker hook, made local so its image
+  # is pinned by tag and digest like the two above; bump it by hand.
+  - repo: local
     hooks:
       - id: markdownlint-docker
+        name: markdownlint-docker
+        language: docker_image
+        entry: ghcr.io/igorshubovych/markdownlint-cli:v0.50.1@sha256:a5c590cf2782823187f45dc49c40c0e51c7343133b0a3a49b293767e58f88767
+        types: [markdown]
 
   # Workflow checks: actionlint for syntax, expressions and the shell in run:
   # steps; zizmor for workflow and Dependabot security findings. --offline
   # keeps zizmor credential-free: it would otherwise read GH_TOKEN and run
   # its online audits.
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.12
+  # actionlint's own actionlint-docker hook, made local so its image is
+  # pinned by tag and digest; bump it by hand.
+  - repo: local
     hooks:
       - id: actionlint-docker
+        name: Lint GitHub Actions workflow files
+        language: docker_image
+        entry: docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        types: [yaml]
+        files: ^\.github/workflows/
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: v1.33.1
