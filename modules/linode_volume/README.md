@@ -23,19 +23,20 @@ This module supports volume resizing by updating the `size` parameter.
 
 ### Restrictions
 
-- **Volumes can only be increased in size** - Linode does not support
-  shrinking volumes
+- **Volumes can only be increased in size.** Linode does not support
+  shrinking volumes.
 - Minimum size: 10 GB
 - Maximum size: 10,240 GB (10 TB)
-- Resizing can be performed while the volume is attached and in use
+- Resizing can be performed while the volume is attached and in use.
 
 ### Filesystem Expansion
 
-**Note**: If using the golden image with automatic volume management,
-filesystem expansion is handled automatically. The system detects volume
-resizes and expands the filesystem without manual intervention.
+**Note**: If the instance boots from a golden image (a prepared disk image
+that new instances are cloned from) with automatic volume management built
+in, filesystem expansion is handled automatically. The system detects
+volume resizes and expands the filesystem without manual intervention.
 
-For manual expansion (if not using the golden image):
+For manual expansion (if the image does not manage volumes):
 
 ```bash
 # For ext4 filesystems
