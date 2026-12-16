@@ -4,12 +4,19 @@ on:
   pull_request:
   push:
     branches: [master]
+  # Weekly, Monday 06:17 UTC (an off-peak minute), on master: a new
+  # Terraform 1.x or linode/linode release can break the tests with no
+  # change here, and this shows it without waiting for a pull request.
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
 
 # A newer push to a pull request cancels the run on the older one. A push
-# to master is never cancelled, so every merge commit gets a full run.
+# to master is never cancelled, so every merge commit gets a full run. A
+# scheduled run shares master's group: it is not cancelled in progress,
+# and waits behind a master run already going.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

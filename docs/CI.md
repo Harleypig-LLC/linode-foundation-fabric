@@ -1,14 +1,16 @@
 # Continuous integration
 
 CI is one GitHub Actions workflow, `.github/workflows/ci.yml`. It runs on
-every pull request and on every push to `master`. Its `checks`, `terraform`
+every pull request, on every push to `master`, and once a week on `master`
+(Monday 06:17 UTC), so that a new Terraform or `linode/linode` release that
+breaks the tests shows up without a pull request. Its `checks`, `terraform`
 and `opentofu` jobs are all required checks on `master`. No job needs a
 Linode token: nothing here creates real infrastructure.
 
 A newer push to a pull request cancels the run still going on an older one.
-A push to `master` is never cancelled. Each job stops after 15 minutes; a
-normal run takes under two, so a timeout means a step hung, usually on the
-network.
+A push to `master` is never cancelled, nor is the weekly run. Each job stops
+after 15 minutes; a normal run takes under two, so a timeout means a step
+hung, usually on the network.
 
 ## The `checks` job
 

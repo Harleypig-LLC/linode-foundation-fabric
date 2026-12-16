@@ -141,5 +141,5 @@ N/A · Missing (applies, nothing checks it, and nothing has been decided). For t
 | 12 | Build | **Active** | `terraform validate` and `tofu validate` per module (CI, provider from each tool's registry). |
 | 13 | Documentation | **Active** | terraform-docs READMEs via `bin/build-docs`, gated by `terraform-docs-check`. |
 | 14 | Code review | **Active** (informal) | PR required; solo self-merge. `/code-review` on diffs. |
-| 15 | CI | **Active** | GitHub Actions; required checks below. |
+| 15 | CI | **Active** | GitHub Actions, on every pull request, every push to `master`, and weekly on `master` (Monday 06:17 UTC) to catch an upstream Terraform or provider release that breaks the tests; required checks below. |
 | 16 | Safety | **N/A** | The library itself cannot cause harm: it moves no money, controls no device, and creates, changes or deletes nothing — its tests plan, or apply against a mock. A module's resources can be destroyed only when a consuming root configuration applies it, so that hazard is the consumer's to gate; the `_protected` twins give a caller `prevent_destroy` where it wants one. |
