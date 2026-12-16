@@ -110,3 +110,56 @@ needs that handled first.
 the `linode/linode` provider constraint weekly, each after a seven-day
 cooldown. The comment at the top of that file lists the pins it does not
 reach, which are bumped by hand.
+
+The section below is generated from the workflow files by the maintainer's
+tooling and is not edited by hand; change the workflow and regenerate it. Its
+lines are long because they are generated, so line length is not checked
+inside it.
+
+<!-- markdownlint-capture -->
+<!-- markdownlint-disable MD013 -->
+<!-- BEGIN GENERATED CI DESCRIPTION -->
+
+This section is generated from the workflow files in `.github/workflows/`. Do not edit between the two marker lines: a change here is refused the next time it is regenerated. Anything outside the markers is kept as written.
+
+## What CI does
+
+- When a pull request is opened, updated with new commits or reopened →
+  - the "CI / checks" check runs — Installs terraform-docs, checking it against its published checksum, and pre-commit, and runs every pre-commit check over the whole repository; then checks that each script in bin/ has a bats suite holding at least one test, and runs the shell tests.
+  - the "CI / terraform" check runs — Checks the formatting of the modules and examples with terraform fmt, then validates and tests each module and composed example under the newest Terraform 1.x, against a mock provider that needs no credentials.
+  - the "CI / opentofu" check runs — Runs the same formatting check, validation and tests as the terraform job, under the pinned OpenTofu release, checked against its published checksum.
+- When commits are pushed to `master` →
+  - the "CI / checks" check runs — Installs terraform-docs, checking it against its published checksum, and pre-commit, and runs every pre-commit check over the whole repository; then checks that each script in bin/ has a bats suite holding at least one test, and runs the shell tests.
+  - the "CI / terraform" check runs — Checks the formatting of the modules and examples with terraform fmt, then validates and tests each module and composed example under the newest Terraform 1.x, against a mock provider that needs no credentials.
+  - the "CI / opentofu" check runs — Runs the same formatting check, validation and tests as the terraform job, under the pinned OpenTofu release, checked against its published checksum.
+- On a schedule, every Monday, at 06:17 UTC (`17 6 * * 1`) →
+  - the "CI / checks" check runs — Installs terraform-docs, checking it against its published checksum, and pre-commit, and runs every pre-commit check over the whole repository; then checks that each script in bin/ has a bats suite holding at least one test, and runs the shell tests.
+  - the "CI / terraform" check runs — Checks the formatting of the modules and examples with terraform fmt, then validates and tests each module and composed example under the newest Terraform 1.x, against a mock provider that needs no credentials.
+  - the "CI / opentofu" check runs — Runs the same formatting check, validation and tests as the terraform job, under the pinned OpenTofu release, checked against its published checksum.
+
+## Details
+
+### CI (`ci.yml`)
+
+Runs on:
+
+- `pull_request`
+- `push`
+  - Branches: `master`
+- `schedule`
+  - every Monday, at 06:17 UTC (`17 6 * * 1`)
+
+#### checks (`checks`)
+
+- What it does: Installs terraform-docs, checking it against its published checksum, and pre-commit, and runs every pre-commit check over the whole repository; then checks that each script in bin/ has a bats suite holding at least one test, and runs the shell tests.
+
+#### terraform (`terraform`)
+
+- What it does: Checks the formatting of the modules and examples with terraform fmt, then validates and tests each module and composed example under the newest Terraform 1.x, against a mock provider that needs no credentials.
+
+#### opentofu (`opentofu`)
+
+- What it does: Runs the same formatting check, validation and tests as the terraform job, under the pinned OpenTofu release, checked against its published checksum.
+
+<!-- END GENERATED CI DESCRIPTION sha256:46f76a47dd6c8206 -->
+<!-- markdownlint-restore -->
