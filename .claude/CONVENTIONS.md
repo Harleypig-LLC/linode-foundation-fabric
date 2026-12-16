@@ -115,15 +115,15 @@ checks are the CI jobs below.
 ## Quality assurance
 
 Mapped to the global `qa.md` dimensions. **Status:** Active · Planned · Off ·
-N/A. For the Terraform stack, qa-check composes **terraform-review**.
+N/A · Missing (applies, nothing checks it, and nothing has been decided). For the Terraform stack, qa-check composes **terraform-review**.
 
 | # | Dimension | Status | Notes |
 |---|-----------|--------|-------|
 | 1 | Format | **Active** | `terraform fmt` (gated: pre-commit + CI). |
 | 2 | Lint | **Active** | `tflint --recursive` (bundled ruleset, recommended preset) gated in pre-commit + CI. |
 | 3 | Type-check | **N/A** | HCL. |
-| 4 | Code smell | **Off** | `arch-review` ad hoc. |
-| 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. |
+| 4 | Code smell | **Off** | No smell or complexity tool runs or gates a change: tflint's recommended preset catches a few smells (unused declarations, deprecated syntax), and module structure is reviewed by hand when asked for. |
+| 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. Audit trail: **N/A** — the library takes no action of its own: it holds no credentials and plans only against a mock, so nothing it does needs recording or attributing. Changes applied with its modules are recorded by the consuming root configuration and the Linode account. |
 | 6 | Tests | **Active** | Mock-provider `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules` under Terraform and OpenTofu; bats suites for the `bin/` scripts. See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root configuration owns real-infra testing. |
@@ -134,3 +134,4 @@ N/A. For the Terraform stack, qa-check composes **terraform-review**.
 | 13 | Documentation | **Active** | terraform-docs READMEs via `bin/build-docs`, gated by `terraform-docs-check`. |
 | 14 | Code review | **Active** (informal) | PR required; solo self-merge. `/code-review` on diffs. |
 | 15 | CI | **Active** | GitHub Actions; required checks below. |
+| 16 | Safety | **N/A** | The library itself cannot cause harm: it moves no money, controls no device, and creates, changes or deletes nothing — its tests plan, or apply against a mock. A module's resources can be destroyed only when a consuming root configuration applies it, so that hazard is the consumer's to gate; the `_protected` twins give a caller `prevent_destroy` where it wants one. |
