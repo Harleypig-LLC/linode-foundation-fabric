@@ -10,7 +10,7 @@ elsewhere and referenced here by ID.
 
 ```hcl
 module "firewall_device" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_device?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_device?ref=v3.3.0"
 
   firewall_id = 123456
   entity_id   = 654321
@@ -25,7 +25,7 @@ instead, with the interface's ID:
 
 ```hcl
 module "firewall_device" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_device?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall_device?ref=v3.3.0"
 
   firewall_id = module.web_firewall.id
   entity_id   = module.public_interface.id

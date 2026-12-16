@@ -4,7 +4,7 @@
 #
 # Sourced by relative path here so the example tests the working tree; a
 # root configuration pins each module by ref instead, e.g.
-#   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_domain?ref=v3.1.0"
+#   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_domain?ref=v3.3.0"
 
 terraform {
   required_version = ">= 1.11"

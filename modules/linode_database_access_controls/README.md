@@ -8,7 +8,7 @@ itself must already exist; this resource governs only its network access.
 
 ```hcl
 module "database_access_controls" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_database_access_controls?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_database_access_controls?ref=v3.3.0"
 
   database_id   = 12345
   database_type = "mysql"

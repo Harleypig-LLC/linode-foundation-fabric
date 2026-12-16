@@ -8,7 +8,7 @@ optional autoscaling, taints, node labels, and firewall attachment.
 
 ```hcl
 module "lke_node_pool" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_lke_node_pool?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_lke_node_pool?ref=v3.3.0"
 
   cluster_id = 12345
   type       = "g6-standard-1"

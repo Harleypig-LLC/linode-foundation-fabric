@@ -10,7 +10,7 @@ NodeBalancer itself is managed separately; supply its ID via
 
 ```hcl
 module "nodebalancer_config" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer_config?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer_config?ref=v3.3.0"
 
   nodebalancer_id = 12345
 

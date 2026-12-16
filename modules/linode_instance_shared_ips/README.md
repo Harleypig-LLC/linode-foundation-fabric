@@ -8,7 +8,7 @@ setups where a floating address moves between instances.
 
 ```hcl
 module "instance_shared_ips" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_shared_ips?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_shared_ips?ref=v3.3.0"
 
   linode_id = 12345
   addresses = [

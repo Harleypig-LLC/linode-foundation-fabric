@@ -7,7 +7,7 @@ instances.
 
 ```hcl
 module "volume" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.3.0"
 
   label     = "my-volume"
   size      = 50
@@ -50,7 +50,7 @@ sudo xfs_growfs /mnt/volume-mount-point
 ```hcl
 # Before
 module "volume" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.3.0"
 
   label = "my-volume"
   size  = 25  # GB
@@ -59,7 +59,7 @@ module "volume" {
 
 # After - resize to 50 GB
 module "volume" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.3.0"
 
   label = "my-volume"
   size  = 50  # Increased from 25 GB

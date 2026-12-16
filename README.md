@@ -72,7 +72,7 @@ Each module under `modules/` wraps the Linode resource of the same name:
 
 ```hcl
 module "data_volume" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.3.0"
 
   label  = "data"
   region = "us-east"

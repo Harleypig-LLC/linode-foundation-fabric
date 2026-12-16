@@ -7,7 +7,7 @@ This module manages one configuration profile on a Linode, wrapping the
 
 ```hcl
 module "boot_config" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_config?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_config?ref=v3.3.0"
 
   # The interface must exist before the profile boots the Linode.
   depends_on = [module.public_interface]

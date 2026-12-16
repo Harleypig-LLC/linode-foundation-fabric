@@ -9,7 +9,7 @@ met.
 
 ```hcl
 module "monitor_alert_definition" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_monitor_alert_definition?ref=v3.1.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_monitor_alert_definition?ref=v3.3.0"
 
   label        = "high-cpu-usage"
   service_type = "linode"
