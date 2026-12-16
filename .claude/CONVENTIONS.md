@@ -58,6 +58,12 @@ below say when each one fits.
 a module stays self-contained when sourced by ref. `README.md.template` is the
 scaffold for a new module.
 
+**The provider constraint is `~> 4.10`, on purpose.** It admits every 4.x
+release from 4.10 and stops at 5.0: the modules are tested against 4.x only,
+and a major provider release may change the resources they wrap. The cap
+moves to 5.x in the change that tests the modules against it. On 2026-12-15
+the newest `linode/linode` was 4.11.0, and no 5.x release date was known.
+
 ## Toolchain — real Terraform + the Registry provider
 
 Uses a **locally installed `terraform`** (CI uses `setup-terraform`). The
