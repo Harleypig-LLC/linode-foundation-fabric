@@ -37,4 +37,15 @@ run "example_linode_interfaces_plans" {
       id = "3003"
     }
   }
+
+  assert {
+    condition     = module.boot_config.kernel == "linode/grub2"
+    error_message = "the config profile should boot the GRUB 2 kernel"
+  }
+
+  # 1001 is the firewall's mocked id above.
+  assert {
+    condition     = module.public_interface.firewall_id == 1001
+    error_message = "the public interface should be created with the firewall attached"
+  }
 }

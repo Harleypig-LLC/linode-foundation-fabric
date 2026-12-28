@@ -7,7 +7,9 @@
 # $TF_SLEEP seconds, and last prints $TF_TEARDOWN, where those are set. On
 # an init with a floor_override.tf it logs "pin " and the version in every
 # such file in the tree, since a directory may load any other, and writes a
-# lock file recording $TF_RESOLVED, or that version when unset.
+# lock file recording $TF_RESOLVED, or that version when unset. As the real
+# commands do, an init without -upgrade keeps to a lock file already there;
+# the stub then logs "held ".
 
 bats_require_minimum_version 1.5.0
 
@@ -47,6 +49,9 @@ stub_body() {
   # shellcheck disable=SC2016
   echo '
 dir=${1#-chdir=}
+if [[ $2 == init && -f $dir.terraform.lock.hcl && " $* " != *" -upgrade "* ]]; then
+  echo "held $dir" >> "$CALLS"
+fi
 if [[ $2 == init && -f ${dir}floor_override.tf ]]; then
   pin=$(grep -rh version --include=floor_override.tf . | cut -d \" -f 2)
   echo "pin $pin" >> "$CALLS"
@@ -83,8 +88,20 @@ teardown() {
   run -0 "$run_modules"
 
   [[ $(grep -c ' test ' "$CALLS") -eq 3 ]]
-  grep -qx -- '-chdir=modules/one/ init -input=false' "$CALLS"
+  grep -qx -- '-chdir=modules/one/ init -input=false -upgrade' "$CALLS"
   grep -qx -- '-chdir=examples/three/ test -no-color' "$CALLS"
+}
+
+@test "a lock file left by an earlier run does not hold init, under either tool" {
+  local bin
+
+  echo 'an older lock' > modules/one/.terraform.lock.hcl
+
+  for bin in terraform tofu; do
+    TEST_MODULES_BIN=$bin run -0 "$run_modules" modules/one
+    grep -q 'chdir=modules/one/ init ' "$CALLS"
+    run ! grep -q '^held ' "$CALLS"
+  done
 }
 
 @test "--help prints usage and exits 0" {
@@ -203,7 +220,7 @@ teardown() {
   TEST_MODULES_BIN=tofu run -0 "$run_modules"
 
   [[ $(grep -c '^tofu .* test ' "$CALLS") -eq 3 ]]
-  grep -qx -- 'tofu -chdir=modules/one/ init -input=false' "$CALLS"
+  grep -qx -- 'tofu -chdir=modules/one/ init -input=false -upgrade' "$CALLS"
   grep -qx -- 'tofu -chdir=examples/three/ validate' "$CALLS"
   run ! grep -qv '^tofu ' "$CALLS"
 }

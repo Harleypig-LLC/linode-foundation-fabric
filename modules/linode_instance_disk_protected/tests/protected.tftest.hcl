@@ -5,12 +5,18 @@
 # that state with one input changed. Run:
 # terraform -chdir=modules/linode_instance_disk_protected test
 #
-# The mock does not model the provider's RequiresReplace, so it never plans
-# a replacement and prevent_destroy never fires here. What it does show is
-# the planned value: an ignored attribute keeps the value in state, an
+# The mock does not model the provider's RequiresReplace, so no run plans a
+# replacement and prevent_destroy never fires during a run. What it does show
+# is the planned value: an ignored attribute keeps the value in state, an
 # attribute that is not ignored takes the new input. The replacement and its
 # refusal are checked against the real provider by the README's manual
 # procedure.
+#
+# terraform test's own teardown destroys the mock state without tripping
+# prevent_destroy (observed on 1.15.9). OpenTofu reads this file too, and its
+# teardown does trip prevent_destroy (seen on 1.13.11, which reports it
+# without failing the run); bin/test-modules lists this directory as a known
+# case.
 
 mock_provider "linode" {
   mock_resource "linode_instance_disk" {

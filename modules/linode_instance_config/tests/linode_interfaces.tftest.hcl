@@ -24,6 +24,11 @@ run "grub2_profile_without_helpers_plans" {
   }
 
   assert {
+    condition     = output.kernel == "linode/grub2"
+    error_message = "the kernel output should report the profile's kernel"
+  }
+
+  assert {
     condition     = length(linode_instance_config.this.interface) == 0
     error_message = "no configuration profile interface should be planned"
   }

@@ -84,9 +84,10 @@ Interfaces only, and unset leaves it to the account's `network_helper`
 setting.
 
 Both are `ForceNew` in the provider (`linode/instance/schema_resource.go`,
-v4.10.0). Setting `interface_generation` on an instance that already exists
-replaces it, so it cannot move a running server onto Linode Interfaces; that
-upgrade is a Linode API call outside Terraform, and cannot be undone.
+every release from v4.7.0 to v4.11.0, read 2026-12-28). Setting
+`interface_generation` on an instance that already exists replaces it, so it
+cannot move a running server onto Linode Interfaces; that upgrade is a Linode
+API call outside Terraform, and cannot be undone.
 
 On Linode Interfaces:
 

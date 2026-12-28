@@ -101,5 +101,6 @@ No modules.
 | Name | Description |
 | ---- | ----------- |
 | <a name="output_id"></a> [id](#output\_id) | The unique ID of this Instance Config. |
+| <a name="output_kernel"></a> [kernel](#output\_kernel) | The ID of the kernel this config profile boots. |
 <!-- markdownlint-restore -->
 <!-- END_TF_DOCS -->

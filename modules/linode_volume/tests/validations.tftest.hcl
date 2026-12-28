@@ -49,6 +49,29 @@ run "rejects_size_too_small" {
   expect_failures = [var.size]
 }
 
+run "rejects_size_too_large" {
+  command = plan
+
+  variables {
+    size = 16385 # above the 16384 GB maximum
+  }
+
+  expect_failures = [var.size]
+}
+
+run "accepts_the_largest_size" {
+  command = plan
+
+  variables {
+    size = 16384 # the maximum itself
+  }
+
+  assert {
+    condition     = linode_volume.this.size == 16384
+    error_message = "the largest allowed size should be planned on the volume"
+  }
+}
+
 run "rejects_invalid_region" {
   command = plan
 

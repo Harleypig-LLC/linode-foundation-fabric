@@ -25,11 +25,18 @@ This module supports volume resizing by updating the `size` parameter.
 
 - **Volumes can only be increased in size.** Linode does not support
   shrinking volumes.
-- The module accepts sizes from 10 GB to 10,240 GB. The minimum is from
-  Akamai's [Block Storage documentation][block] and the maximum from the
-  [Linode API reference][api-resize]; Akamai's [resize guide][resize] gives
-  a maximum of 16,384 GB (16 TB) instead (all read 2026-12-28).
-- Resizing can be performed while the volume is attached and in use.
+- The module accepts sizes from 10 GB to 16,384 GB. Akamai's
+  [Block Storage documentation][block] gives the 10 GB minimum and a maximum
+  of 16 TB, its [resize guide][resize] gives the maximum as 16,384 GB, and
+  the [Linode API reference][api-resize] gives it as 10,240 GB (all read
+  2026-12-28). Akamai's pages disagree, and the API has the final say at
+  apply: a size above 10,240 GB passes this module's check but may still be
+  refused.
+- **If the volume is attached to a Linode, power the Linode off before the
+  resize** and back on afterwards, as Akamai's [resize guide][resize] says.
+  The [API reference][api-resize] does not mention powering off; it requires
+  only that the volume's `status` is `active` (both read 2026-12-28). This
+  module does not power the Linode off for you.
 
 ### Filesystem Expansion
 
@@ -38,11 +45,17 @@ that new instances are cloned from) with automatic volume management built
 in, filesystem expansion is handled automatically. The system detects
 volume resizes and expands the filesystem without manual intervention.
 
-For manual expansion (if the image does not manage volumes):
+For manual expansion (if the image does not manage volumes), wait until the
+Linode is back on, then use the commands below for your filesystem. For ext2,
+ext3 or ext4, follow the [resize guide][resize]: unmount the volume, run
+`e2fsck -f` on it, run `resize2fs`, then mount it again.
 
 ```bash
-# For ext4 filesystems
+# For ext2, ext3 and ext4 filesystems
+sudo umount /dev/disk/by-id/scsi-0Linode_Volume_volume-label
+sudo e2fsck -f /dev/disk/by-id/scsi-0Linode_Volume_volume-label
 sudo resize2fs /dev/disk/by-id/scsi-0Linode_Volume_volume-label
+sudo mount /dev/disk/by-id/scsi-0Linode_Volume_volume-label /mnt/volume-mount-point
 
 # For XFS filesystems
 sudo xfs_growfs /mnt/volume-mount-point

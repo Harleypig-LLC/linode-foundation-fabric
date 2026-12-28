@@ -26,9 +26,10 @@ repos:
 
   - repo: local
     hooks:
-      # The two images below are pinned by tag and digest, as are the
-      # markdownlint and actionlint images further down. Dependabot's
-      # pre-commit ecosystem does not read local hooks, so bump them by hand.
+      # The trivy, tflint and shellcheck images below are pinned by tag and
+      # digest, as are the markdownlint and actionlint images further down.
+      # Dependabot's pre-commit ecosystem does not read local hooks, so bump
+      # them by hand.
       # trivy config — terraform misconfiguration scan (Docker image, static).
       # Pulled from the trivy project's own GitHub registry, not Docker Hub.
       - id: trivy-config-terraform
@@ -47,6 +48,14 @@ repos:
         entry: ghcr.io/terraform-linters/tflint:v0.66.0@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc --recursive --no-color
         files: \.tf$
         pass_filenames: false
+      # shellcheck over every shell file: the bin/ scripts (known by their
+      # shebang), the bats suites (it reads .bats) and their helpers. Its
+      # project publishes the image to Docker Hub only.
+      - id: shellcheck
+        name: shellcheck (docker)
+        language: docker_image
+        entry: docker.io/koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149
+        types: [shell]
       # Module READMEs are terraform-docs-generated (bin/build-docs). This
       # gate fails if any is stale vs its .tf — non-modifying (terraform-docs
       # --output-check via bin/build-docs --check). Regenerate:

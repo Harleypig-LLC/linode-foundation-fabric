@@ -83,7 +83,10 @@ To lower a module's floor:
 4.x only, and a major provider release may change the resources they wrap.
 The cap moves to 5.x in the change that tests the modules against it. On
 2026-12-15 the newest `linode/linode` was 4.11.0, and no 5.x release date was
-known.
+known. When 5.0 ships, expect Dependabot to propose `~> 5.0` for every
+module, including those with a lower floor. Merging that would drop 4.x
+support everywhere, so do not merge it just because CI is green: first test
+the modules against 5.x and choose the new floors.
 
 ## Toolchain — real Terraform + the Registry provider
 
@@ -104,6 +107,8 @@ again after switching tools (`bin/test-modules` always does).
 - **tflint** (`.tflint.hcl`, bundled terraform ruleset, recommended preset; no
   `--init`/`--deep`) — credential-free.
 - **trivy config** (terraform misconfig scanner).
+- **shellcheck** lints the shell in `bin/`, the bats suites and their helpers
+  (`pre-commit run shellcheck --all-files`).
 - **terraform-docs** generates each module's README via `bin/build-docs`
   (config: `.terraform-docs.yml`), the single code path for both the
   regenerate hook and the `terraform-docs-check` gate (`bin/build-docs
@@ -152,7 +157,7 @@ review: fmt, validate, tflint, trivy, the native tests and README currency.
 | # | Dimension | Status | Notes |
 |---|-----------|--------|-------|
 | 1 | Format | **Active** | `terraform fmt` (gated: pre-commit + CI). |
-| 2 | Lint | **Active** | `tflint --recursive` (bundled ruleset, recommended preset) gated in pre-commit + CI. |
+| 2 | Lint | **Active** | `tflint --recursive` (bundled ruleset, recommended preset) for the modules and `shellcheck` for the shell scripts and bats suites, both gated in pre-commit + CI. |
 | 3 | Type-check | **N/A** | HCL. |
 | 4 | Code smell | **Off** | No smell or complexity tool runs or gates a change, though tflint's recommended preset catches a few smells (unused declarations, deprecated syntax); module structure is reviewed by hand when asked for. |
 | 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. Audit trail: **N/A**. The library takes no action of its own; it holds no credentials and runs only against a mock, so nothing it does needs recording or attributing. Changes applied with its modules are recorded by the consuming root configuration and the Linode account. |

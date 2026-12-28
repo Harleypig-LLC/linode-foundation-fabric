@@ -42,7 +42,7 @@ about the create-time `ipv4` argument.
 Each attribute in the table is read once, when the instance and its boot
 disk are created, and is `ForceNew` in the `linode/linode` provider
 (`linode/instance/schema_resource.go`, the same in every release from v4.0.0
-to v4.7.0). Changing it on a running server is never applied in place; the
+to v4.11.0). Changing it on a running server is never applied in place; the
 provider's only answer is a replacement.
 
 | Attribute | Why it only matters at creation |
