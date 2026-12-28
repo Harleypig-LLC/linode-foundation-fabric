@@ -31,6 +31,7 @@ skipped in CI: it guards a local edit, and the commit already exists.
 | `check-case-conflict` | file names | two names differ only in case |
 | `check-yaml` | YAML syntax | a YAML file does not parse |
 | `detect-private-key` | private key headers | a key was committed |
+| `check-shebang-scripts-are-executable` | scripts in `bin/` | a script has a shebang but is not executable, so `shellcheck` would skip it: `chmod +x` it and stage it |
 | `gitleaks` | secrets | a credential was committed |
 | `terraform_fmt` | Terraform formatting | run `terraform fmt -recursive` |
 | `trivy-config-terraform` | Terraform misconfiguration | a module allows an unsafe setting |
@@ -40,7 +41,7 @@ skipped in CI: it guards a local edit, and the commit already exists.
 | `protected-twins-check` | each `_protected` twin's `.tf` files, `main.tf` aside, against its original's | a change reached one side only: make it on both, or declare it in `.protected-twins` (`bin/check-protected-twins --help`) |
 | `yamllint` | YAML style (`.yamllint`) | a YAML file breaks the style |
 | `markdownlint-docker` | Markdown style (`.markdownlintrc`) | a Markdown file breaks the style |
-| `actionlint-docker` | workflow syntax, expressions and `run:` shell | a workflow is malformed |
+| `actionlint-docker` | syntax, expressions and `run:` shell in every workflow, whichever one changed | a workflow is malformed, or uses a runner label that neither `actionlint` nor `.github/actionlint.yaml` lists |
 | `zizmor` | workflow and Dependabot security, offline | a workflow or update rule is unsafe |
 
 `shellcheck` and `actionlint-docker` pull their images from Docker Hub, the
@@ -49,8 +50,10 @@ failed job.
 
 Locally, pre-commit passes each hook only the files a commit adds or
 changes, so a commit that only deletes files under `modules/` does not run
-`protected-twins-check`. CI runs every hook over the whole tree, so it still
-catches the drift.
+`protected-twins-check`. Likewise, a commit that only deletes
+`.github/actionlint.yaml`, or only bumps the `actionlint` pin in
+`.pre-commit-config.yaml`, does not run `actionlint-docker`. CI runs every
+hook over the whole tree, so it still catches what the local run missed.
 
 After the hooks, the job runs the shell tests: the bats suites in
 `tests/shell/` (`.claude/TESTS.md`). bats passes a suite that has lost its

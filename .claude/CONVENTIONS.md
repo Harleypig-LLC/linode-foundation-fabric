@@ -75,9 +75,16 @@ To lower a module's floor:
 3. Check that every other module loaded by its tests also admits the lower
    release. A composition that needs a module with a higher floor belongs in
    the top-level `examples/`, with its own constraint and tests.
-4. Run `bin/build-docs`, then `bin/test-modules --floor` on each changed
+4. In each changed module's README and code comments, find every statement
+   that cites the provider's source or behaviour at a named release
+   (`git grep -nE '(^|[^0-9.])v?4\.[0-9]' -- modules/` lists the candidates,
+   the provider constraints among them). Re-read the provider's source at the
+   new floor release. Correct each statement that does not hold there, and
+   update the releases named in every one. Leave a dated record of a test run
+   as it is.
+5. Run `bin/build-docs`, then `bin/test-modules --floor` on each changed
    module, under both tools (`TESTS.md`).
-5. Update the list of lower floors in `README.md` *Requirements*.
+6. Update the list of lower floors in `README.md` *Requirements*.
 
 **Every constraint stops at 5.0, on purpose.** The modules are tested against
 4.x only, and a major provider release may change the resources they wrap.
@@ -108,7 +115,9 @@ again after switching tools (`bin/test-modules` always does).
   `--init`/`--deep`) — credential-free.
 - **trivy config** (terraform misconfig scanner).
 - **shellcheck** lints the shell in `bin/`, the bats suites and their helpers
-  (`pre-commit run shellcheck --all-files`).
+  (`pre-commit run shellcheck --all-files`). A `bin/` script must be
+  executable, or `shellcheck` skips it; the
+  `check-shebang-scripts-are-executable` hook refuses one that is not.
 - **terraform-docs** generates each module's README via `bin/build-docs`
   (config: `.terraform-docs.yml`), the single code path for both the
   regenerate hook and the `terraform-docs-check` gate (`bin/build-docs

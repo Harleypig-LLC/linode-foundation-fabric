@@ -12,7 +12,7 @@ module "volume" {
   label     = "my-volume"
   size      = 50
   region    = "us-central"
-  linode_id = 12345  # Optional - for immediate attachment
+  linode_id = 12345 # Optional - for immediate attachment
   tags      = ["storage", "production"]
 }
 ```
@@ -68,8 +68,8 @@ sudo xfs_growfs /mnt/volume-mount-point
 module "volume" {
   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.4.0"
 
-  label = "my-volume"
-  size  = 25  # GB
+  label  = "my-volume"
+  size   = 25 # GB
   region = "us-central"
 }
 
@@ -77,12 +77,12 @@ module "volume" {
 module "volume" {
   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_volume?ref=v3.4.0"
 
-  label = "my-volume"
-  size  = 50  # Increased from 25 GB
+  label  = "my-volume"
+  size   = 50 # Increased from 25 GB
   region = "us-central"
 
   timeouts = {
-    update = "15m"  # Optional: longer timeout for large resizes
+    update = "15m" # Optional: longer timeout for large resizes
   }
 }
 ```

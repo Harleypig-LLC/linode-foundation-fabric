@@ -13,6 +13,13 @@ repos:
       - id: check-case-conflict
       - id: check-yaml
       - id: detect-private-key
+      # The shellcheck hook below knows an extensionless script by its
+      # shebang, which pre-commit reads only on an executable file. A bin/
+      # script that is not executable would be skipped, so it is refused
+      # here. Only bin/ is checked: the bats suites have a shebang but are
+      # not executable.
+      - id: check-shebang-scripts-are-executable
+        files: ^bin/
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
@@ -97,7 +104,12 @@ repos:
   # keeps zizmor credential-free: it would otherwise read GH_TOKEN and run
   # its online audits.
   # actionlint's own actionlint-docker hook, made local so its image is
-  # pinned by tag and digest; bump it by hand.
+  # pinned by tag and digest; bump it by hand. On each bump, try deleting
+  # .github/actionlint.yaml, then run
+  # `pre-commit run actionlint-docker --all-files`: if it passes, the file is
+  # no longer needed.
+  # No filenames are passed: actionlint reads any path it is given as a
+  # workflow, its own config included, and with none it finds the workflows.
   - repo: local
     hooks:
       - id: actionlint-docker
@@ -105,7 +117,8 @@ repos:
         language: docker_image
         entry: docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
         types: [yaml]
-        files: ^\.github/workflows/
+        files: ^\.github/(workflows/|actionlint\.yaml$)
+        pass_filenames: false
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: v1.33.1
