@@ -25,8 +25,10 @@ This module supports volume resizing by updating the `size` parameter.
 
 - **Volumes can only be increased in size.** Linode does not support
   shrinking volumes.
-- Minimum size: 10 GB
-- Maximum size: 10,240 GB (10 TB)
+- The module accepts sizes from 10 GB to 10,240 GB. The minimum is from
+  Akamai's [Block Storage documentation][block] and the maximum from the
+  [Linode API reference][api-resize]; Akamai's [resize guide][resize] gives
+  a maximum of 16,384 GB (16 TB) instead (all read 2026-12-28).
 - Resizing can be performed while the volume is attached and in use.
 
 ### Filesystem Expansion
@@ -71,6 +73,10 @@ module "volume" {
   }
 }
 ```
+
+[block]: https://techdocs.akamai.com/cloud-computing/docs/block-storage
+[api-resize]: https://techdocs.akamai.com/linode-api/reference/post-resize-volume
+[resize]: https://techdocs.akamai.com/cloud-computing/docs/resize-a-volume
 
 <!-- BEGIN_TF_DOCS -->
 <!-- markdownlint-capture -->

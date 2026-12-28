@@ -1,4 +1,4 @@
-# Keeps the pins current. Five things it does not reach, bumped by hand:
+# Keeps the pins current. It does not reach these, which are bumped by hand:
 # the docker_image hooks (the tflint, trivy, markdownlint and actionlint
 # images in .pre-commit-config.yaml, and markdownlint again in
 # .pre-commit-config-fix.yaml), which the pre-commit ecosystem does not
