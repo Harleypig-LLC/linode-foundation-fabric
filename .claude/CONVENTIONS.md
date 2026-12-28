@@ -118,8 +118,9 @@ blocks a direct edit.
 ## Merge policy
 
 `master` is PR-only. Branch first; never commit on `master`. The local
-`no-commit-to-branch` hook plus a server-side ruleset enforce it. Required
-checks are the CI jobs below.
+`no-commit-to-branch` hook plus a server-side ruleset enforce it. The
+required checks are CI's `checks`, `terraform` and `opentofu` jobs, described
+in `docs/CI.md`.
 
 ## Quality assurance
 
@@ -144,5 +145,5 @@ review: fmt, validate, tflint, trivy, the native tests and README currency.
 | 12 | Build | **Active** | `terraform validate` and `tofu validate` per module (CI, provider from each tool's registry). |
 | 13 | Documentation | **Active** | terraform-docs READMEs via `bin/build-docs`, gated by `terraform-docs-check`. |
 | 14 | Code review | **Active** (informal) | PR required; solo self-merge, with an automated review pass on each diff. |
-| 15 | CI | **Active** | GitHub Actions, on every pull request, every push to `master`, and weekly on `master` (Monday 06:17 UTC) to catch an upstream Terraform or provider release that breaks the tests; required checks below. |
+| 15 | CI | **Active** | GitHub Actions, on every pull request, every push to `master`, and weekly on `master` (Monday 06:17 UTC) to catch an upstream Terraform or provider release that breaks the tests; `docs/CI.md` describes the jobs, all of which are required checks. |
 | 16 | Safety | **N/A** | The library itself cannot cause harm: it moves no money, controls no device, and creates, changes or deletes nothing — its tests plan, or apply against a mock. A module's resources can be destroyed only when a consuming root configuration applies it, so that hazard is the consumer's to gate; the `_protected` twins give a caller `prevent_destroy` where it wants one. |

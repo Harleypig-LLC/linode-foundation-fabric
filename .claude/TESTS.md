@@ -43,6 +43,8 @@ twin, `tests/NAME.tofutest.hcl`, which OpenTofu reads in place of
 adds an `override_resource` with no values. Comments aside, nothing else may
 differ: `bin/test-modules` compares the two with those differences set
 aside, under both tools. Change a test with a twin in both files.
+"Twin" is also this repository's word for a `_protected` copy of a module;
+the two senses are unrelated.
 
 One cost of that override: in `linode_firewall`'s twin, the three
 `*_empty_is_enforced` runs cannot fail, because the attribute plans as an

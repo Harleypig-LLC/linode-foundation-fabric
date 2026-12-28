@@ -53,14 +53,14 @@ unset here:
 
 ```hcl
 module "web_firewall" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall?ref=vX.Y.Z"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_firewall?ref=v3.3.0"
 
   label   = "web-public"
   inbound = [] # rules as above
 }
 
 module "public_interface" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_interface?ref=vX.Y.Z"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_interface?ref=v3.3.0"
 
   linode_id   = module.instance.instance_id
   firewall_id = module.web_firewall.id
