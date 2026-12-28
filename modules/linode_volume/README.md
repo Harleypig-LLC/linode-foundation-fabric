@@ -147,8 +147,9 @@ No modules.
 
 ## Notes
 
-- Volumes created without a `linode_id` are unattached and can be attached
-  later
-- Use `linode_volume_attachment` resource for attaching existing volumes
+- A volume created without a `linode_id` is unattached; set `linode_id` later
+  to attach it in place, without replacing the volume
+- Removing `linode_id` again does not detach the volume: the plan shows no
+  change
 - Volume labels must be unique within your Linode account
 - Filesystem expansion after resizing must be handled separately
