@@ -91,8 +91,8 @@ module "data_volume" {
 ## Requirements
 
 - **Terraform >= 1.11**, or **OpenTofu**. The `required_version`
-  constraint admits OpenTofu >= 1.11; 1.13.11 is the release tested. CI runs
-  the newest Terraform 1.x and OpenTofu 1.13.11.
+  constraint admits OpenTofu >= 1.11; 1.13.14 is the release tested. CI runs
+  the newest Terraform 1.x and OpenTofu 1.13.14.
 - The **`linode/linode`** provider, **4.10 or later in 4.x** (`~> 4.10`), for
   most modules. It is published on both the Terraform and the OpenTofu
   registries, so no special setup is needed; `init` fetches it.

@@ -86,7 +86,7 @@ resource "linode_instance" "instance" {
     }
 
     # Read once, when the instance and its boot disk are created, and ForceNew
-    # in the provider (schema_resource.go, every release v4.0.0-v4.7.0). The
+    # in the provider (schema_resource.go, every release v4.0.0-v4.11.0). The
     # provider never reads them back, ipv4 aside. A later change to any of
     # them is never applied to the running server -- the provider's only
     # response is to replace it -- so it is ignored here instead of letting

@@ -20,6 +20,11 @@ repos:
       # not executable.
       - id: check-shebang-scripts-are-executable
         files: ^bin/
+      # The other half: an executable bin/ file with no shebang, which
+      # shellcheck would also skip. Neither hook catches a file that has no
+      # shebang and is not executable.
+      - id: check-executables-have-shebangs
+        files: ^bin/
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1

@@ -18,8 +18,9 @@ resource.
 - A root configuration **consumes** this library by pinned git ref
   (`?ref=vX.Y.Z`): its configs `source` these modules and bump the ref to
   adopt a new release.
-- **The provider is HashiCorp/Linode's** (`linode/linode`, on the Registry) —
-  there is no first-party provider repo for this library.
+- **The provider is Linode's own** (`linode/linode` on the Registry, built
+  from `linode/terraform-provider-linode`). This library has no provider
+  repository of its own.
 
 ## Module layout
 
@@ -104,7 +105,7 @@ the Registry — **no dev-override**. Tests run against `mock_provider`
 Linode credentials (it only downloads the provider schema).
 
 **OpenTofu is supported too.** Every module and example runs under `tofu`
-(the `required_version` constraint admits OpenTofu >= 1.11; 1.13.11, pinned
+(the `required_version` constraint admits OpenTofu >= 1.11; 1.13.14, pinned
 in CI as `TOFU_VERSION`, is the release tested), and `tofu init` fetches
 `linode/linode` from the OpenTofu registry. The modules use no feature only
 one tool has, and gain none: a module stays plain HCL both tools accept. The
@@ -116,8 +117,10 @@ again after switching tools (`bin/test-modules` always does).
 - **trivy config** (terraform misconfig scanner).
 - **shellcheck** lints the shell in `bin/`, the bats suites and their helpers
   (`pre-commit run shellcheck --all-files`). A `bin/` script must be
-  executable, or `shellcheck` skips it; the
-  `check-shebang-scripts-are-executable` hook refuses one that is not.
+  executable and have a shebang, or `shellcheck` skips it.
+  `check-shebang-scripts-are-executable` refuses a script with a shebang that
+  is not executable, and `check-executables-have-shebangs` refuses an
+  executable file with no shebang.
 - **terraform-docs** generates each module's README via `bin/build-docs`
   (config: `.terraform-docs.yml`), the single code path for both the
   regenerate hook and the `terraform-docs-check` gate (`bin/build-docs
@@ -173,11 +176,11 @@ review: fmt, validate, tflint, trivy, the native tests and README currency.
 | 6 | Tests | **Active** | Mock-provider `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules` under Terraform and OpenTofu, at the newest provider release and at each module's floor; bats suites for the `bin/` scripts. See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root configuration owns real-infra testing. |
-| 9 | Compatibility | **Active** | Two tools: Terraform (newest 1.x) and OpenTofu (pinned 1.13.11), each a CI job. One provider, at two releases in each job: the newest 4.x and each module's floor (`bin/test-modules --floor`). |
+| 9 | Compatibility | **Active** | Two tools: Terraform (newest 1.x) and OpenTofu (pinned 1.13.14), each a CI job. One provider, at two releases in each job: the newest 4.x and each module's floor (`bin/test-modules --floor`). |
 | 10 | Performance | **N/A** | Config repo. |
 | 11 | Reliability | **N/A** | No runtime. |
 | 12 | Build | **Active** | `terraform validate` and `tofu validate` per module (CI, provider from each tool's registry). |
 | 13 | Documentation | **Active** | terraform-docs READMEs via `bin/build-docs`, gated by `terraform-docs-check`. |
 | 14 | Code review | **Active** (informal) | PR required; solo self-merge, with an automated review pass on each diff. |
-| 15 | CI | **Active** | GitHub Actions, on every pull request, every push to `master`, and weekly on `master` (Monday 06:17 UTC) to catch an upstream Terraform or provider release that breaks the tests; `docs/CI.md` describes the jobs, all of which are required checks. |
+| 15 | CI | **Active** | GitHub Actions, on every pull request, every push to `master`, and weekly on `master` (scheduled for Monday 06:17 UTC, though GitHub may start it hours later) to catch an upstream Terraform or provider release that breaks the tests; `docs/CI.md` describes the jobs, all of which are required checks. |
 | 16 | Safety | **N/A** | The library itself cannot cause harm: it moves no money, controls no device, and creates, changes or deletes nothing — its tests plan, or apply against a mock. A module's resources can be destroyed only when a consuming root configuration applies it, so that hazard is the consumer's to gate; the `_protected` twins give a caller `prevent_destroy` where it wants one. |

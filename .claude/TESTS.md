@@ -22,7 +22,7 @@ behavior, and neither a plan nor an apply against it creates resources.
 ## The same tests under OpenTofu
 
 `tofu test` reads the same `*.tftest.hcl` files, and every module and example
-passes under it: CI's `opentofu` job runs them at OpenTofu 1.13.11, beside
+passes under it: CI's `opentofu` job runs them at OpenTofu 1.13.14, beside
 the `terraform` job at the newest Terraform 1.x. One set of test files
 serves both tools wherever they agree, and three differences shaped it:
 
@@ -54,7 +54,7 @@ their coverage; the twin marks them.
 OpenTofu cannot tear down the apply-based tests of
 `linode_instance_protected` and `linode_instance_disk_protected`: its
 cleanup honours `prevent_destroy`, where Terraform's does not (seen on
-1.13.11 in both directories as `Resource instance cannot be destroyed`). It
+1.13.14 in both directories as `Resource instance cannot be destroyed`). It
 prints the error, leaves an `errored_test.tfstate` (ignored by git) in the
 module directory, and still reports success. `bin/test-modules` refuses a
 teardown failure anywhere else, and in those two directories under

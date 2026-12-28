@@ -14,7 +14,7 @@
 #
 # terraform test's own teardown destroys the mock state without tripping
 # prevent_destroy (observed on 1.15.9). OpenTofu reads this file too, and its
-# teardown does trip prevent_destroy (seen on 1.13.11, which reports it
+# teardown does trip prevent_destroy (seen on 1.13.14, which reports it
 # without failing the run); bin/test-modules lists this directory as a known
 # case.
 

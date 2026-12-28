@@ -4,10 +4,11 @@
 # .pre-commit-config-fix.yaml), which the pre-commit ecosystem does not
 # read; every rev in .pre-commit-config-fix.yaml (it reads
 # .pre-commit-config.yaml only); TERRAFORM_DOCS_VERSION with its
-# TERRAFORM_DOCS_SHA256 in ci.yml (installed by URL); PRE_COMMIT_VERSION in
-# ci.yml (installed with pip, which has no manifest here); TOFU_VERSION
-# with its TOFU_SHA256 in ci.yml (inputs to setup-opentofu, which no
-# ecosystem reads); and the runner image in each job's runs-on in ci.yml.
+# TERRAFORM_DOCS_SHA256 in ci.yml (installed by URL); TOFU_VERSION with its
+# TOFU_SHA256 in ci.yml (inputs to setup-opentofu, which no ecosystem
+# reads); python-version in ci.yml (an input to setup-python; changing it
+# means recompiling .github/pre-commit/requirements.txt, which is compiled
+# for that version); and the runner image in each job's runs-on in ci.yml.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -28,6 +29,18 @@ updates:
       default-days: 7
     groups:
       pre-commit:
+        patterns: ["*"]
+
+  # The pre-commit release that CI installs. Dependabot updates
+  # requirements.in and recompiles requirements.txt from it, hashes included.
+  - package-ecosystem: pip
+    directory: /.github/pre-commit
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pip:
         patterns: ["*"]
 
   # The linode/linode constraint in every module's provider.tf, the root

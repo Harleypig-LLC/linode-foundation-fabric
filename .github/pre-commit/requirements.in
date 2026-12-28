@@ -1,0 +1,4 @@
+# The pre-commit release that CI's checks job installs. requirements.txt is
+# compiled from this file with hashes, and Dependabot updates the pair.
+# docs/CI.md (Dependabot) says how to bump it by hand.
+pre-commit==4.7.0

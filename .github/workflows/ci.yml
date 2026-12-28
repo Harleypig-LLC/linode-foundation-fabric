@@ -4,9 +4,10 @@ on:
   pull_request:
   push:
     branches: [master]
-  # Weekly, Monday 06:17 UTC (an off-peak minute), on master: a new
-  # Terraform 1.x or linode/linode release can break the tests with no
-  # change here, and this shows it without waiting for a pull request.
+  # Weekly on master: a new Terraform 1.x or linode/linode release can break
+  # the tests with no change here, and this shows it without waiting for a
+  # pull request. Monday 06:17 UTC is when the run is requested, not when it
+  # starts: GitHub can start it hours later.
   schedule:
     - cron: "17 6 * * 1"
 
@@ -25,16 +26,15 @@ env:
   # Tracks the newest Terraform 1.x: setup-terraform installs the latest
   # release satisfying the constraint. The modules' floor is >= 1.11.
   TERRAFORM_VERSION: "<2.0.0"
-  # None of these three is a Dependabot ecosystem here; bump each by hand.
+  # Neither of these two is a Dependabot ecosystem here; bump each by hand.
   # The checksum is the linux-amd64 line of the release's
   # terraform-docs-v<version>.sha256sum asset. bin/build-docs reads
   # TERRAFORM_DOCS_VERSION from here and refuses any other version.
   TERRAFORM_DOCS_VERSION: "0.25.1"
   TERRAFORM_DOCS_SHA256: "246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76"
-  PRE_COMMIT_VERSION: "4.7.0"
   # OpenTofu is pinned exactly, unlike Terraform: the job proves one stated
   # release, and a bump is a reviewed change. Not a Dependabot ecosystem
-  # here; bump by hand. 1.13.11 is the newest stable release (2026-11-30).
+  # here; bump by hand. 1.13.14 is the newest stable release (2026-12-28).
   # ICEBOX: 2026-12-14 - OpenTofu 1.14 bump, tofu test cleanup failure,
   # prevent_destroy teardown, protected twin modules, errored_test.tfstate.
   # The unreleased 1.14 changelog fails a test whose cleanup fails
@@ -49,8 +49,8 @@ env:
   # (Removed resource block still exists).
   # The checksum is the linux_amd64.zip line of the release's
   # tofu_<version>_SHA256SUMS asset; bump it with TOFU_VERSION.
-  TOFU_VERSION: "1.13.11"
-  TOFU_SHA256: "3bbd03884e96daa05e11c94ae3d785ba4506d945993c636868eb9b847e3298ba"
+  TOFU_VERSION: "1.13.14"
+  TOFU_SHA256: "0d0db2d476be176904cb4f3052560ee9ca2c85cf6c8d707186988ffd4ef18bea"
 
 # Every job names its runner image, the newest Ubuntu LTS GitHub offers,
 # rather than ubuntu-latest, so the image changes only through a reviewed
@@ -60,10 +60,9 @@ jobs:
   checks:
     name: checks
     runs-on: ubuntu-26.04
-    # A run takes under two minutes (median 91 s over the last 20 green
-    # runs, measured 2026-12-15); this bounds a hung network step (pip,
-    # curl, terraform init, an image pull) well short of the six-hour
-    # default.
+    # The slowest healthy run took 133 s (measured 2026-12-28). This bounds
+    # a hung network step (pip, curl, terraform init, an image pull) well
+    # short of the six-hour default.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,6 +75,8 @@ jobs:
           terraform_wrapper: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
+          # .github/pre-commit/requirements.txt is compiled for this version;
+          # recompile it when this changes (docs/CI.md, Dependabot).
           python-version: "3.12"
       - name: Install terraform-docs
         run: |
@@ -87,7 +88,11 @@ jobs:
           sudo install /tmp/terraform-docs /usr/local/bin/terraform-docs
           terraform-docs --version
       - name: Install pre-commit
-        run: pip install "pre-commit==${PRE_COMMIT_VERSION}"
+        # Wheels only: building a source package would fetch build tools
+        # that requirements.txt holds no hashes for.
+        run: >-
+          pip install --require-hashes --only-binary :all:
+          -r .github/pre-commit/requirements.txt
       - name: Run pre-commit (check config)
         env:
           # no-commit-to-branch is a local edit-time guard; in CI the commit
@@ -126,10 +131,9 @@ jobs:
   terraform:
     name: terraform
     runs-on: ubuntu-26.04
-    # The same limit as the checks job, for the same reason. With both test
-    # steps the job took 102 s on the first run to include the floor step
-    # (2026-12-28), so 15 minutes catches a hung terraform init or provider
-    # download.
+    # The same limit as the checks job, for the same reason. The slowest
+    # healthy run took 150 s (measured 2026-12-28), so 15 minutes catches a
+    # hung terraform init or provider download.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -156,10 +160,10 @@ jobs:
   opentofu:
     name: opentofu
     runs-on: ubuntu-26.04
-    # The same limit as the checks job, for the same reason. With both test
-    # steps the job took 252 s on the first run to include the floor step
-    # (2026-12-28), the slowest job in the workflow, so 15 minutes catches a
-    # hung tofu init or provider download.
+    # The same limit as the checks job, for the same reason. This is the
+    # slowest job in the workflow: its slowest healthy run took 327 s
+    # (measured 2026-12-28), so 15 minutes catches a hung tofu init or
+    # provider download.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
