@@ -161,7 +161,7 @@ This section is generated from the workflow files in `.github/workflows/`. Do no
 
 ### CI (`ci.yml`)
 
-File digest: `sha256:3c3af1aa9d8c9af6`
+File digest: `sha256:1cba511fb3281e38`
 
 Runs on:
 
@@ -183,5 +183,5 @@ Runs on:
 
 - What it does: Runs the same formatting check, validation and tests as the terraform job, under the pinned OpenTofu release, checked against its published checksum.
 
-<!-- END GENERATED CI DESCRIPTION sha256:723f16dd9a9fd922 -->
+<!-- END GENERATED CI DESCRIPTION sha256:ba101b41c99b8a03 -->
 <!-- markdownlint-restore -->
