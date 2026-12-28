@@ -13,6 +13,10 @@ it has started; one still waiting behind it can be replaced by a newer run.
 Each job stops after 15 minutes. A timeout usually means a step hung, most
 often on the network; the log shows which one was running.
 
+Every job runs on a named runner image, `ubuntu-26.04`, which is bumped by
+hand in `ci.yml`. The pinned `actionlint` does not know that label yet, so
+`.github/actionlint.yaml` lists it; a later image may need the same.
+
 ## The `checks` job
 
 Installs Terraform, Python, terraform-docs (verified against a pinned
@@ -31,6 +35,7 @@ skipped in CI: it guards a local edit, and the commit already exists.
 | `terraform_fmt` | Terraform formatting | run `terraform fmt -recursive` |
 | `trivy-config-terraform` | Terraform misconfiguration | a module allows an unsafe setting |
 | `tflint` | Terraform lint (`.tflint.hcl`) | deprecated syntax, an untyped or undocumented variable, and the like |
+| `shellcheck` | shell in `bin/`, the bats suites and `tests/helpers/` | a likely shell bug or an unquoted expansion: fix the line, or add `# shellcheck disable=SCnnnn` with a reason |
 | `terraform-docs-check` | module READMEs | a README is stale, or `terraform-docs` is not the pinned version: run `bin/build-docs` with the version `ci.yml` pins |
 | `protected-twins-check` | each `_protected` twin's `.tf` files, `main.tf` aside, against its original's | a change reached one side only: make it on both, or declare it in `.protected-twins` (`bin/check-protected-twins --help`) |
 | `yamllint` | YAML style (`.yamllint`) | a YAML file breaks the style |
@@ -38,8 +43,9 @@ skipped in CI: it guards a local edit, and the commit already exists.
 | `actionlint-docker` | workflow syntax, expressions and `run:` shell | a workflow is malformed |
 | `zizmor` | workflow and Dependabot security, offline | a workflow or update rule is unsafe |
 
-`actionlint-docker` pulls its image from Docker Hub, the only registry its
-project publishes to; when a pull fails there, re-run the failed job.
+`shellcheck` and `actionlint-docker` pull their images from Docker Hub, the
+only registry either project publishes to; when a pull fails there, re-run the
+failed job.
 
 Locally, pre-commit passes each hook only the files a commit adds or
 changes, so a commit that only deletes files under `modules/` does not run
@@ -161,7 +167,7 @@ This section is generated from the workflow files in `.github/workflows/`. Do no
 
 ### CI (`ci.yml`)
 
-File digest: `sha256:1cba511fb3281e38`
+File digest: `sha256:acc43c48ba71a08e`
 
 Runs on:
 
@@ -183,5 +189,5 @@ Runs on:
 
 - What it does: Runs the same formatting check, validation and tests as the terraform job, under the pinned OpenTofu release, checked against its published checksum.
 
-<!-- END GENERATED CI DESCRIPTION sha256:ba101b41c99b8a03 -->
+<!-- END GENERATED CI DESCRIPTION sha256:149a3e79edd06a07 -->
 <!-- markdownlint-restore -->

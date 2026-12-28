@@ -36,6 +36,10 @@ modules/ and examples/), stopping at the first failure.
 The command run is \$TEST_MODULES_BIN, terraform when unset or empty; set
 it to tofu to run the same loop under OpenTofu.
 
+Without --floor, each DIR runs against the newest provider release its
+constraint admits, and a .terraform.lock.hcl left there by an earlier run is
+updated, not obeyed.
+
 With --floor, which must come first, each DIR runs against the oldest
 linode/linode release its own constraint admits rather than the newest:
 "~> X.Y" runs at exactly X.Y.0. The runs happen in a temporary copy of the
@@ -219,7 +223,9 @@ test_dir() {
 
   [[ -z $at_floor ]] || pin_floor "$dir"
 
-  "$bin" -chdir="$dir" init -input=false || refuse "$dir: init failed"
+  # -upgrade, because a lock file left by an earlier run would otherwise hold
+  # init to the release it records.
+  "$bin" -chdir="$dir" init -input=false -upgrade || refuse "$dir: init failed"
 
   [[ -z $at_floor ]] || check_floor "$dir"
 

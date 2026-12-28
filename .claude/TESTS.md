@@ -71,14 +71,15 @@ Per composed example under `examples/`: a `command = plan` run of the whole
 composition, so the modules keep fitting together. `examples/dns` composes the
 domain, record and reverse DNS modules; `examples/linode_interfaces` composes
 a server on Linode Interfaces from the instance, firewall, interface, disk and
-config modules.
+config modules. Its test also asserts that the config profile boots the GRUB 2
+kernel and that the public interface carries the firewall.
 
 ## At the oldest provider release
 
-A plain run resolves the newest `linode/linode` release the constraints
-admit. `bin/test-modules --floor` runs the same init, validate and tests at
-the oldest one: a directory that declares `~> X.Y` runs at exactly `X.Y.0`.
-CI does both, under each tool.
+`bin/test-modules` without `--floor` resolves the newest `linode/linode`
+release the constraints admit. `bin/test-modules --floor` runs the same init,
+validate and tests at the oldest one: a directory that declares `~> X.Y` runs
+at exactly `X.Y.0`. CI does both, under each tool.
 
 - **What a pass proves:** every resource and argument the module uses exists
   in that release's schema, and the tests pass there against the mock.
@@ -119,6 +120,11 @@ TEST_MODULES_BIN=tofu bin/test-modules --floor
 
 Both tools share a directory's `.terraform/` and lock file, so run `init`
 again after switching tools; `bin/test-modules` always does.
+
+A plain `init` by hand keeps to the provider release recorded in a
+`.terraform.lock.hcl` left by an earlier run; add `-upgrade` to get the newest
+one the constraint admits. `bin/test-modules` without `--floor` passes
+`-upgrade` itself, so it updates the lock file.
 
 ## Shell tests (bats)
 

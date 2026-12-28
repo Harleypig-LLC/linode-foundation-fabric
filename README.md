@@ -1,9 +1,10 @@
 # linode-foundation-fabric
 
-Reusable, single-resource Terraform modules for [Linode][ln] — a "foundation
-fabric" (Cloud Foundation Fabric-style) library built on the published
-[`linode/linode`][prov] provider. Each module wraps one Linode resource with
-validated inputs and credential-free tests against a mock provider.
+Reusable Terraform modules for [Linode][ln] — a "foundation fabric" (Cloud
+Foundation Fabric-style) library built on the published
+[`linode/linode`][prov] provider. Each module wraps one type of Linode
+resource, with validated inputs and credential-free tests against a mock
+provider.
 
 This library is **generic and reusable**; it holds no account-specific
 configuration. It is consumed by git ref (`?ref=vX.Y.Z`) from a root

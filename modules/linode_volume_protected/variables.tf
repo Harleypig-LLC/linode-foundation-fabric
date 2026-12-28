@@ -18,8 +18,8 @@ variable "size" {
   type        = number
 
   validation {
-    condition     = var.size >= 10 && var.size <= 10240
-    error_message = "Volume size must be between 10 GB and 10240 GB (10 TB)."
+    condition     = var.size >= 10 && var.size <= 16384
+    error_message = "Volume size must be between 10 GB and 16384 GB (16 TB)."
   }
 }
 
