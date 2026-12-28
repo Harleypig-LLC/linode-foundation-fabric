@@ -11,6 +11,12 @@ export LC_ALL=C
 # Set while an Actions log group is open.
 grouped=
 
+# Set by --floor.
+at_floor=
+
+# With --floor, the temporary copy of the tree the runs happen in.
+copy=
+
 # Directories whose teardown fails under OpenTofu, which honours
 # prevent_destroy there; see the ICEBOX note beside TOFU_VERSION in
 # .github/workflows/ci.yml. Any other teardown failure is refused.
@@ -22,13 +28,22 @@ teardown_known=(
 #-----------------------------------------------------------------------------
 usage() {
   cat << EOF
-Usage: ${0##*/} [-h|--help] [DIR...]
+Usage: ${0##*/} [-h|--help] [--floor] [DIR...]
 
 Run init, validate and test in each DIR (default: every directory under
 modules/ and examples/), stopping at the first failure.
 
 The command run is \$TEST_MODULES_BIN, terraform when unset or empty; set
 it to tofu to run the same loop under OpenTofu.
+
+With --floor, which must come first, each DIR runs against the oldest
+linode/linode release its own constraint admits rather than the newest:
+"~> X.Y" runs at exactly X.Y.0. The runs happen in a temporary copy of the
+working tree, so nothing is written to the tree itself; each DIR must be
+named relative to the repository root, with no "..". A DIR fails when it
+does not declare exactly one linode constraint of the form "~> X.Y", when
+a module it loads does not admit that release, or when the lock file shows
+that another release was installed.
 
 The test command passes on zero tests, so a directory also fails when it
 has no tests/*.tftest.hcl, or when its run reports no test passed. A
@@ -127,8 +142,71 @@ check_twins() {
 }
 
 #-----------------------------------------------------------------------------
+# The version constraint of each linode entry in the .tf files of directory
+# $1, one per line. Reads the layout terraform fmt gives a multi-line entry;
+# anything else yields nothing, which the caller refuses.
+linode_constraints() {
+  local -a files=("$1"*.tf)
+
+  ((${#files[@]} > 0)) || return 0
+
+  awk '
+    /^[[:space:]]*linode[[:space:]]*=[[:space:]]*\{[[:space:]]*$/ { inside = 1; next }
+    inside && /^[[:space:]]*\}/ { inside = 0 }
+    inside && /^[[:space:]]*version[[:space:]]*=/ {
+      sub(/^[^=]*=[[:space:]]*/, "")
+      print
+    }' "${files[@]}"
+}
+
+#-----------------------------------------------------------------------------
+# Pin directory $1 to the oldest release its constraint admits and set
+# $floor to that release. A constraint in an override file replaces the
+# original's, and an exact one leaves init a single release to choose.
+pin_floor() {
+  local dir=$1 constraint
+  local form='^"~> ([0-9]+\.[0-9]+)"$'
+
+  constraint=$(linode_constraints "$dir")
+
+  [[ $constraint =~ $form ]] \
+    || refuse "$dir: no floor in its linode constraint (${constraint:-none found}); expected one \"~> X.Y\""
+
+  floor=${BASH_REMATCH[1]}.0
+
+  cat > "${dir}floor_override.tf" << EOF
+terraform {
+  required_providers {
+    linode = {
+      source  = "linode/linode"
+      version = "$floor"
+    }
+  }
+}
+EOF
+}
+
+#-----------------------------------------------------------------------------
+# Read back what init installed: without this, a pin that did not take would
+# test the newest release and pass.
+check_floor() {
+  local dir=$1 lock=$1.terraform.lock.hcl resolved=
+
+  if [[ -f $lock ]]; then
+    resolved=$(awk -F'"' '
+      /^provider / { inside = ($2 ~ /\/linode\/linode$/) }
+      inside && /^[[:space:]]*version[[:space:]]*=/ { print $2 }' "$lock")
+  fi
+
+  [[ $resolved == "$floor" ]] \
+    || refuse "$dir: resolved linode/linode ${resolved:-nothing}, not its floor $floor"
+
+  echo "$dir: testing at its floor, linode/linode $resolved"
+}
+
+#-----------------------------------------------------------------------------
 test_dir() {
-  local dir=$1 rc=0
+  local dir=$1 rc=0 floor=
   local -a tests
 
   group "$dir"
@@ -139,7 +217,12 @@ test_dir() {
 
   check_twins "$dir"
 
+  [[ -z $at_floor ]] || pin_floor "$dir"
+
   "$bin" -chdir="$dir" init -input=false || refuse "$dir: init failed"
+
+  [[ -z $at_floor ]] || check_floor "$dir"
+
   "$bin" -chdir="$dir" validate || refuse "$dir: validate failed"
 
   # Streamed as it runs, so a hung or interrupted run keeps its output, and
@@ -158,6 +241,9 @@ test_dir() {
       || refuse "$dir: teardown failed"
   fi
 
+  # Remove the pin: another directory may load this one at a different floor.
+  [[ -z $at_floor ]] || rm "${dir}floor_override.tf"
+
   endgroup
 }
 
@@ -167,6 +253,10 @@ case ${1:-} in
   -h | --help)
     usage
     exit 0
+    ;;
+  --floor)
+    at_floor=1
+    shift
     ;;
 esac
 
@@ -189,7 +279,7 @@ cd "$(git rev-parse --show-toplevel)"
 log=$(mktemp)
 
 # bash runs the EXIT trap on SIGINT and SIGTERM too.
-trap 'rm -f "$log"' EXIT
+trap 'rm -rf "$log" ${copy:+"$copy"}' EXIT
 
 shopt -s nullglob
 
@@ -201,6 +291,26 @@ fi
 
 # An empty tree would pass vacuously.
 ((${#dirs[@]} > 0)) || refuse "no directories to test"
+
+if [[ -n $at_floor ]]; then
+  # An absolute path or a ".." would reach past the copy and pin the tree
+  # itself.
+  for dir in "${dirs[@]}"; do
+    [[ $dir != /* && /$dir/ != */../* ]] \
+      || refuse "$dir: --floor needs a path relative to the repository root, with no \"..\""
+  done
+
+  copy=$(mktemp -d)
+
+  # The whole tree, since a directory loads others by relative path. An
+  # existing lock file would hold init to the release it records.
+  tar --exclude=./.git --exclude=.terraform --exclude=.terraform.lock.hcl \
+    -cf - . | tar -xf - -C "$copy"
+
+  # cd rather than -chdir into the copy: a terraform run through a container
+  # wrapper sees only the current directory.
+  cd "$copy"
+fi
 
 for dir in "${dirs[@]}"; do
   [[ -d $dir ]] || refuse "$dir is not a directory"

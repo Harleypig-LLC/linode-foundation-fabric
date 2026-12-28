@@ -122,10 +122,10 @@ jobs:
   terraform:
     name: terraform
     runs-on: ubuntu-latest
-    # The same limit as the checks job, for the same reason: a median of 78 s
-    # over the last 20 green runs, measured 2026-12-15, and no job in the
-    # workflow slower than 128 s, so 15 minutes catches a hung terraform init
-    # or provider download.
+    # The same limit as the checks job, for the same reason. With both test
+    # steps the job took 102 s on the first run to include the floor step
+    # (2026-12-28), so 15 minutes catches a hung terraform init or provider
+    # download.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -144,14 +144,18 @@ jobs:
         # bin/test-modules also refuses a directory with no tests, or whose
         # tests ran none: terraform test itself passes on zero tests.
         run: bin/test-modules
+      - name: validate + test each directory at its oldest supported provider release
+        # The step above resolves the newest linode/linode; this one tests
+        # the oldest release each directory's own constraint admits.
+        run: bin/test-modules --floor
 
   opentofu:
     name: opentofu
     runs-on: ubuntu-latest
-    # The same limit as the checks job, for the same reason: a median of
-    # 111 s over the last 20 green runs, measured 2026-12-15, and no job in
-    # the workflow slower than 128 s, so 15 minutes catches a hung tofu init
-    # or provider download.
+    # The same limit as the checks job, for the same reason. With both test
+    # steps the job took 252 s on the first run to include the floor step
+    # (2026-12-28), the slowest job in the workflow, so 15 minutes catches a
+    # hung tofu init or provider download.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -172,3 +176,7 @@ jobs:
         env:
           TEST_MODULES_BIN: tofu
         run: bin/test-modules
+      - name: validate + test each directory at its oldest supported provider release
+        env:
+          TEST_MODULES_BIN: tofu
+        run: bin/test-modules --floor

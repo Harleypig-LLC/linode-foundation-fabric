@@ -9,7 +9,7 @@ operation.
 
 ```hcl
 module "networking_ip_assignment" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_networking_ip_assignment?ref=v3.3.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_networking_ip_assignment?ref=v3.4.0"
 
   region = "us-east"
 

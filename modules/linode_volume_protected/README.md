@@ -40,13 +40,13 @@ For inputs, outputs, and volume-resizing behaviour, see
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.7 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.7 |
 
 ## Modules
 
