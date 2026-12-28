@@ -1,14 +1,18 @@
 # A server on Linode Interfaces with a firewall on its public interface and a
 # GRUB 2 profile, composed from this library's modules. This example doubles
-# as a plan-only test fixture: tests/interfaces.tftest.hcl plans it under a
-# mock provider to prove the composition stays valid.
+# as a plan-only test fixture: tests/plan.tftest.hcl plans it under a mock
+# provider to prove the composition stays valid.
+#
+# Sourced by relative path here so the example tests the working tree; a
+# root configuration pins each module by ref instead, e.g.
+#   source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance?ref=v3.4.0"
 #
 # The instance is created without an image, so its boot disk and config
 # profile are their own resources; that is what lets the profile boot
 # linode/grub2. The firewall is attached through the interface's firewall_id
-# at creation; the firewall leaves interfaces unset, so it reads that
-# attachment back rather than managing it. Listing the interface there as well
-# is a dependency cycle.
+# at creation; the firewall module's interfaces input is left unset, so it
+# reads that attachment back rather than managing it. Listing the interface in
+# that input as well would create a dependency cycle.
 
 terraform {
   required_version = ">= 1.11"
@@ -22,7 +26,7 @@ terraform {
 }
 
 module "firewall" {
-  source = "../../../linode_firewall"
+  source = "../../modules/linode_firewall"
 
   label = "web-public"
 
@@ -37,7 +41,7 @@ module "firewall" {
 }
 
 module "instance" {
-  source = "../.."
+  source = "../../modules/linode_instance"
 
   label                = "web-1"
   region               = "us-east"
@@ -50,7 +54,7 @@ module "instance" {
 }
 
 module "public_interface" {
-  source = "../../../linode_interface"
+  source = "../../modules/linode_interface"
 
   linode_id   = module.instance.instance_id
   firewall_id = module.firewall.id
@@ -58,7 +62,7 @@ module "public_interface" {
 }
 
 module "boot_disk" {
-  source = "../../../linode_instance_disk"
+  source = "../../modules/linode_instance_disk"
 
   linode_id       = module.instance.instance_id
   label           = "boot"
@@ -68,7 +72,7 @@ module "boot_disk" {
 }
 
 module "boot_config" {
-  source = "../../../linode_instance_config"
+  source = "../../modules/linode_instance_config"
 
   # The interface must exist before the profile boots the Linode.
   depends_on = [module.public_interface]

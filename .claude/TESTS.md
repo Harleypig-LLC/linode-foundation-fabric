@@ -68,7 +68,28 @@ inputs pass through), plus an `expect_failures` run for **each** input
 `validation` block — so every validator has a failing-input regression case.
 
 Per composed example under `examples/`: a `command = plan` run of the whole
-composition, so the modules keep fitting together.
+composition, so the modules keep fitting together. `examples/dns` composes the
+domain, record and reverse DNS modules; `examples/linode_interfaces` composes
+a server on Linode Interfaces from the instance, firewall, interface, disk and
+config modules.
+
+## At the oldest provider release
+
+A plain run resolves the newest `linode/linode` release the constraints
+admit. `bin/test-modules --floor` runs the same init, validate and tests at
+the oldest one: a directory that declares `~> X.Y` runs at exactly `X.Y.0`.
+CI does both, under each tool.
+
+- **What a pass proves:** every resource and argument the module uses exists
+  in that release's schema, and the tests pass there against the mock.
+- **What it does not:** how that release behaves against the live API, or
+  anything about the releases between the floor and the newest.
+
+The run happens in a temporary copy of the working tree, uncommitted changes
+included, and writes nothing to the tree. The script reads the installed
+version back from the lock file and refuses a mismatch. It accepts only a
+directory with a single `linode` constraint of the form `~> X.Y`.
+`CONVENTIONS.md` says how a module's floor is lowered.
 
 ## Running
 
@@ -84,10 +105,16 @@ bin/test-modules
 # Or only the directories named:
 bin/test-modules modules/linode_volume examples/dns
 
+# At each directory's oldest supported provider release. --floor comes first,
+# and each directory is relative to the repository root, with no "..":
+bin/test-modules --floor
+bin/test-modules --floor modules/linode_volume
+
 # The same under OpenTofu (tofu init fetches from the OpenTofu registry):
 tofu -chdir=modules/linode_volume init
 tofu -chdir=modules/linode_volume test
 TEST_MODULES_BIN=tofu bin/test-modules
+TEST_MODULES_BIN=tofu bin/test-modules --floor
 ```
 
 Both tools share a directory's `.terraform/` and lock file, so run `init`

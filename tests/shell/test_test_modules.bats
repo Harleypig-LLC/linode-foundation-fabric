@@ -4,7 +4,10 @@
 # Each stub logs its calls to $CALLS (tofu's prefixed "tofu "), fails the
 # subcommand named in $TF_FAIL, and prints $TF_SUMMARY as the test run's
 # summary line. On a test run it first prints $TF_MARKER and sleeps
-# $TF_SLEEP seconds, and last prints $TF_TEARDOWN, where those are set.
+# $TF_SLEEP seconds, and last prints $TF_TEARDOWN, where those are set. On
+# an init with a floor_override.tf it logs "pin " and the version in every
+# such file in the tree, since a directory may load any other, and writes a
+# lock file recording $TF_RESOLVED, or that version when unset.
 
 bats_require_minimum_version 1.5.0
 
@@ -20,7 +23,7 @@ setup() {
   export CALLS=$BATS_TEST_TMPDIR/calls
   export TF_FAIL=''
   export TF_SUMMARY='Success! 3 passed, 0 failed.'
-  export TF_MARKER='' TF_SLEEP='' TF_TEARDOWN=''
+  export TF_MARKER='' TF_SLEEP='' TF_TEARDOWN='' TF_RESOLVED=''
 
   # The script's temporary file goes here, and teardown checks it is gone.
   export TMPDIR=$BATS_TEST_TMPDIR/tmp
@@ -43,6 +46,16 @@ stub_body() {
   printf 'echo "%s$*" >> "$CALLS"\n' "$1"
   # shellcheck disable=SC2016
   echo '
+dir=${1#-chdir=}
+if [[ $2 == init && -f ${dir}floor_override.tf ]]; then
+  pin=$(grep -rh version --include=floor_override.tf . | cut -d \" -f 2)
+  echo "pin $pin" >> "$CALLS"
+  {
+    echo "provider \"registry.example/linode/linode\" {"
+    echo "  version = \"${TF_RESOLVED:-$pin}\""
+    echo "}"
+  } > "$dir.terraform.lock.hcl"
+fi
 if [[ $2 == test ]]; then
   [[ -n $TF_MARKER ]] && echo "$TF_MARKER"
   [[ -n $TF_SLEEP ]] && sleep "$TF_SLEEP"
@@ -311,4 +324,126 @@ twin_refused() {
 
   run -1 "$run_modules" modules/linode_instance_protected
   [[ $output == *'teardown failed'* ]]
+}
+
+#-----------------------------------------------------------------------------
+# Write directory $1's provider.tf with the linode version line $2.
+write_provider() {
+  printf '%s\n' 'terraform {' '  required_providers {' '    linode = {' \
+    '      source  = "linode/linode"' "      $2" '    }' '  }' '}' \
+    > "$1/provider.tf"
+}
+
+#-----------------------------------------------------------------------------
+# Every file in the scratch repository, ignored ones included, with its
+# checksum.
+tree_state() {
+  find . -path ./.git -prune -o -type f -exec sha256sum {} + | sort -k 2
+}
+
+@test "--floor pins each directory to its own constraint's oldest release" {
+  write_provider modules/one 'version = "~> 4.7"'
+  write_provider modules/two 'version = "~> 4.10"'
+
+  run -0 "$run_modules" --floor modules/one modules/two
+
+  [[ $(grep '^pin ' "$CALLS") == $'pin 4.7.0\npin 4.10.0' ]]
+  [[ $(grep -c ' test ' "$CALLS") -eq 2 ]]
+  [[ $output == *'modules/one/: testing at its floor, linode/linode 4.7.0'* ]]
+}
+
+@test "--floor lifts one directory's pin before the next runs" {
+  write_provider modules/one 'version = "~> 4.7"'
+  write_provider examples/three 'version = "~> 4.10"'
+
+  run -0 "$run_modules" --floor modules/one examples/three
+  [[ $(grep '^pin ' "$CALLS") == $'pin 4.7.0\npin 4.10.0' ]]
+}
+
+@test "--floor runs under TEST_MODULES_BIN" {
+  write_provider modules/one 'version = "~> 4.7"'
+
+  TEST_MODULES_BIN=tofu run -0 "$run_modules" --floor modules/one
+
+  grep -qx 'pin 4.7.0' "$CALLS"
+  grep -q '^tofu .* test ' "$CALLS"
+  run ! grep -q '^-chdir' "$CALLS"
+}
+
+@test "without --floor nothing is pinned" {
+  write_provider modules/one 'version = "~> 4.7"'
+
+  run -0 "$run_modules" modules/one
+  run ! grep -q '^pin ' "$CALLS"
+}
+
+@test "--floor refuses a resolved release that is not the floor" {
+  write_provider modules/one 'version = "~> 4.7"'
+  TF_RESOLVED=4.11.0
+
+  run -1 "$run_modules" --floor modules/one
+  [[ $output == *'modules/one/: resolved linode/linode 4.11.0, not its floor 4.7.0'* ]]
+  run ! grep -q ' test ' "$CALLS"
+}
+
+@test "--floor refuses a constraint with no derivable floor, before init" {
+  local version
+
+  for version in 'version = ">= 4.7"' 'version = "~> 4.7.1"' \
+    'version = "~> 4.7, != 4.8.0"' '# version = "~> 4.7"'; do
+    write_provider modules/one "$version"
+
+    run -1 "$run_modules" --floor modules/one
+    [[ $output == *'modules/one/: no floor in its linode constraint'* ]]
+    [[ ! -e $CALLS ]]
+  done
+}
+
+@test "--floor refuses a directory with no linode constraint, before init" {
+  run -1 "$run_modules" --floor modules/one
+  [[ $output == *'no floor in its linode constraint (none found)'* ]]
+  [[ ! -e $CALLS ]]
+}
+
+@test "--floor leaves the tree, lock file included, as it was" {
+  local before fail want
+
+  write_provider modules/one 'version = "~> 4.7"'
+  echo 'a newer lock' > modules/one/.terraform.lock.hcl
+  before=$(tree_state)
+
+  for fail in '' init validate 'test'; do
+    want=1
+    [[ -n $fail ]] || want=0
+
+    TF_FAIL=$fail run "-$want" "$run_modules" --floor modules/one
+    grep -qx 'pin 4.7.0' "$CALLS"
+    [[ $(tree_state) == "$before" ]]
+  done
+}
+
+@test "--floor refuses a path that would reach past its copy" {
+  local before dir
+
+  write_provider modules/one 'version = "~> 4.7"'
+  before=$(tree_state)
+
+  for dir in "$PWD/modules/one" modules/../modules/one ../repo/modules/one; do
+    run -1 "$run_modules" --floor "$dir"
+    [[ $output == *'--floor needs a path relative to the repository root, with no ".."'* ]]
+    [[ $(tree_state) == "$before" ]]
+  done
+}
+
+@test "--floor interrupted mid-test leaves the tree as it was" {
+  local before
+
+  write_provider modules/one 'version = "~> 4.7"'
+  before=$(tree_state)
+  TF_MARKER='MARKER: the test had started'
+  TF_SLEEP=3
+
+  run timeout -s TERM 1 "$run_modules" --floor modules/one
+  [[ $output == *"$TF_MARKER"* ]]
+  [[ $(tree_state) == "$before" ]]
 }

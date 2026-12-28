@@ -55,15 +55,35 @@ below say when each one fits.
   interdependencies or is composed with sibling resources.
 
 **Each module carries its own `provider.tf`** (a copy of the root
-`provider.tf` template: `required_version` + the pinned `linode` provider), so
-a module stays self-contained when sourced by ref. `README.md.template` is the
-scaffold for a new module.
+`provider.tf` template: `required_version` + the `linode` provider constraint,
+which may be lower than the template's), so a module stays self-contained when
+sourced by ref. `README.md.template` is the scaffold for a new module.
 
-**The provider constraint is `~> 4.10`, on purpose.** It admits every 4.x
-release from 4.10 and stops at 5.0: the modules are tested against 4.x only,
-and a major provider release may change the resources they wrap. The cap
-moves to 5.x in the change that tests the modules against it. On 2026-12-15
-the newest `linode/linode` was 4.11.0, and no 5.x release date was known.
+**Each module sets its own provider floor.** Its constraint, `~> X.Y`, names
+the oldest `linode/linode` release the module is known to work with, and CI
+tests that release beside the newest. The default, in the `provider.tf`
+template, is `~> 4.10`; `git grep -n '"~> 4' -- 'modules/*/provider.tf'`
+shows what each module declares. Nobody searches for a module's true minimum
+in advance: a floor moves down when someone who needs an older release opens
+an issue and the module passes at that release.
+
+To lower a module's floor:
+
+1. Change the constraint in its `provider.tf` and in its own `examples/`.
+2. If it has a `_protected` twin, or is one, change the other side to match;
+   `protected-twins-check` compares them.
+3. Check that every other module loaded by its tests also admits the lower
+   release. A composition that needs a module with a higher floor belongs in
+   the top-level `examples/`, with its own constraint and tests.
+4. Run `bin/build-docs`, then `bin/test-modules --floor` on each changed
+   module, under both tools (`TESTS.md`).
+5. Update the list of lower floors in `README.md` *Requirements*.
+
+**Every constraint stops at 5.0, on purpose.** The modules are tested against
+4.x only, and a major provider release may change the resources they wrap.
+The cap moves to 5.x in the change that tests the modules against it. On
+2026-12-15 the newest `linode/linode` was 4.11.0, and no 5.x release date was
+known.
 
 ## Toolchain — real Terraform + the Registry provider
 
@@ -136,10 +156,10 @@ review: fmt, validate, tflint, trivy, the native tests and README currency.
 | 3 | Type-check | **N/A** | HCL. |
 | 4 | Code smell | **Off** | No smell or complexity tool runs or gates a change, though tflint's recommended preset catches a few smells (unused declarations, deprecated syntax); module structure is reviewed by hand when asked for. |
 | 5 | Security | **Active** | `trivy config` (terraform misconfig) gated. Secrets: `gitleaks` + `detect-private-key` Active. Audit trail: **N/A**. The library takes no action of its own; it holds no credentials and runs only against a mock, so nothing it does needs recording or attributing. Changes applied with its modules are recorded by the consuming root configuration and the Linode account. |
-| 6 | Tests | **Active** | Mock-provider `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules` under Terraform and OpenTofu; bats suites for the `bin/` scripts. See `TESTS.md`. |
+| 6 | Tests | **Active** | Mock-provider `.tftest.hcl` per module (`mock_provider`, credential-free), run by `bin/test-modules` under Terraform and OpenTofu, at the newest provider release and at each module's floor; bats suites for the `bin/` scripts. See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root configuration owns real-infra testing. |
-| 9 | Compatibility | **Active** | Single provider; two tools: Terraform (newest 1.x) and OpenTofu (pinned 1.13.11), each a CI job. |
+| 9 | Compatibility | **Active** | Two tools: Terraform (newest 1.x) and OpenTofu (pinned 1.13.11), each a CI job. One provider, at two releases in each job: the newest 4.x and each module's floor (`bin/test-modules --floor`). |
 | 10 | Performance | **N/A** | Config repo. |
 | 11 | Reliability | **N/A** | No runtime. |
 | 12 | Build | **Active** | `terraform validate` and `tofu validate` per module (CI, provider from each tool's registry). |

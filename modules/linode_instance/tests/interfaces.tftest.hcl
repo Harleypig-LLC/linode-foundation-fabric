@@ -101,43 +101,6 @@ run "rejects_empty_interface_generation" {
   expect_failures = [var.interface_generation]
 }
 
-# The whole shape together: firewall, image-less instance on Linode
-# Interfaces, a public interface carrying the firewall, a boot disk, and a
-# GRUB 2 profile with no helpers block.
-run "example_linode_interfaces_plans" {
-  command = plan
-
-  module {
-    source = "./examples/linode_interfaces"
-  }
-
-  # A mocked computed id is a random string, which the numeric ID inputs
-  # downstream cannot take, so each id read across modules is numeric here.
-  override_resource {
-    target          = module.instance.linode_instance.instance
-    override_during = plan
-    values = {
-      id = "2002"
-    }
-  }
-
-  override_resource {
-    target          = module.firewall.linode_firewall.this
-    override_during = plan
-    values = {
-      id = "1001"
-    }
-  }
-
-  override_resource {
-    target          = module.boot_disk.linode_instance_disk.this
-    override_during = plan
-    values = {
-      id = "3003"
-    }
-  }
-}
-
 # The API reserves the instance's firewall_id for legacy configuration
 # profile interfaces; on Linode Interfaces the firewall goes on the
 # interface.

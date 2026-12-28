@@ -19,13 +19,13 @@ Linode assigns the instance's address exactly as before.
 
 ```hcl
 module "reserved_ip" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip_protected?ref=v3.3.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip_protected?ref=v3.4.0"
 
   region = "us-east"
 }
 
 module "instance" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance?ref=v3.3.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance?ref=v3.4.0"
 
   region = "us-east"
   type   = "g6-nanode-1"
@@ -111,9 +111,10 @@ On Linode Interfaces:
   this module's `interface_generation` output, which reports what the API
   created even when the input was left to the account default.
 
-[`examples/linode_interfaces`](examples/linode_interfaces/main.tf) composes
-the whole shape: firewall, instance, public interface, boot disk and GRUB 2
-profile. The tests plan it.
+[`examples/linode_interfaces`](../../examples/linode_interfaces/main.tf), at
+the top of the repository, composes the whole shape: firewall, instance,
+public interface, boot disk and GRUB 2 profile. Its own tests plan it. It
+needs provider 4.10 or later, because the other modules it uses do.
 
 ### Known provider issues
 
@@ -141,13 +142,13 @@ profile. The tests plan it.
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.7 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.7 |
 
 ## Modules
 

@@ -144,6 +144,10 @@ jobs:
         # bin/test-modules also refuses a directory with no tests, or whose
         # tests ran none: terraform test itself passes on zero tests.
         run: bin/test-modules
+      - name: validate + test each directory at its oldest supported provider release
+        # The step above resolves the newest linode/linode; this one tests
+        # the oldest release each directory's own constraint admits.
+        run: bin/test-modules --floor
 
   opentofu:
     name: opentofu
@@ -172,3 +176,7 @@ jobs:
         env:
           TEST_MODULES_BIN: tofu
         run: bin/test-modules
+      - name: validate + test each directory at its oldest supported provider release
+        env:
+          TEST_MODULES_BIN: tofu
+        run: bin/test-modules --floor

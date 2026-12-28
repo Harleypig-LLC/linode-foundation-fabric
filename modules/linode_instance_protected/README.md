@@ -22,7 +22,7 @@ marks it `ForceNew`, and with the base module one `yes` deletes the server.
 
 ```hcl
 module "web" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_protected?ref=v3.3.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_instance_protected?ref=v3.4.0"
 
   label           = "web-1"
   region          = "us-east"
@@ -243,13 +243,13 @@ the provider's `tags` handling, not from this module.
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.7 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.7 |
 
 ## Modules
 

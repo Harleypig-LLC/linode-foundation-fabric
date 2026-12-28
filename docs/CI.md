@@ -10,8 +10,8 @@ Linode token: nothing here creates real infrastructure.
 A newer push to a pull request cancels the run still going on an older one.
 A run on `master`, from a push or the weekly schedule, is not cancelled once
 it has started; one still waiting behind it can be replaced by a newer run.
-Each job stops after 15 minutes; a normal run takes under two, so a timeout
-means a step hung, usually on the network.
+Each job stops after 15 minutes. A timeout usually means a step hung, most
+often on the network; the log shows which one was running.
 
 ## The `checks` job
 
@@ -66,11 +66,21 @@ Checks formatting with `terraform fmt -check -recursive`, then runs
 tests run under a mock provider, mostly as plans;
 [`.claude/TESTS.md`](../.claude/TESTS.md) describes them.
 
+It runs `bin/test-modules` in two steps. The first uses the newest
+`linode/linode` release the constraints admit. The second,
+`bin/test-modules --floor`, uses the oldest release each directory's own
+constraint admits: `~> 4.7` runs at 4.7.0. The second step runs only when the
+first passed, so a **validate** or **test** failure in it usually means the
+directory's code needs a newer provider than its constraint says: raise that
+directory's floor, or stop using what the older release lacks.
+
 A failure means one of these:
 
 - **fmt** — a `.tf` file is not formatted.
 - **init** — the provider could not be downloaded, or a constraint cannot be
-  met.
+  met. In the floor step it usually means the directory loads a module with a
+  higher floor: raise the directory's own floor, or move the composition to
+  the top-level `examples/`.
 - **validate** — a module does not parse or does not match the provider
   schema.
 - **test** — a run block failed: a plan errored, an assertion did not hold,
@@ -85,6 +95,16 @@ A failure means one of these:
   by). Change both.
 - **teardown failed** — the test command passed, but destroying what a run
   applied against the mock failed.
+- **no floor in its linode constraint** (floor step) — the directory does not
+  declare exactly one `linode` constraint of the form `~> X.Y`, so there is no
+  release to test. Write it that way, laid out as `terraform fmt` leaves it.
+- **resolved linode/linode X, not its floor Y** (floor step) — `init`
+  installed a release other than the floor, so the run would not have tested
+  the floor. The pin that `bin/test-modules` writes did not take effect; start
+  with that script.
+- **--floor needs a path relative to the repository root, with no ".."**
+  (local runs only) — a directory was named by an absolute path or with
+  `..`. CI passes no directory names, so it never fails this way.
 
 ## The `opentofu` job
 
@@ -92,10 +112,10 @@ The same loop under OpenTofu, at the exact release `TOFU_VERSION` pins in
 `ci.yml` (1.13.11), installed by `opentofu/setup-opentofu` and checked
 against the pinned `TOFU_SHA256`. It checks formatting with
 `tofu fmt -check -recursive`, which also reads the `.tofutest.hcl` files
-`terraform fmt` skips, then runs `TEST_MODULES_BIN=tofu bin/test-modules`.
-Its failures read as the `terraform` job's do, with `tofu` in place of
-`terraform`; `init` fetches the provider from the OpenTofu registry
-instead.
+`terraform fmt` skips, then runs `TEST_MODULES_BIN=tofu bin/test-modules`
+and, as a second step, the same command with `--floor`. Its failures read as
+the `terraform` job's do, with `tofu` in place of `terraform`; `init` fetches
+the provider from the OpenTofu registry instead.
 
 Its teardown of the two protected modules' apply-based tests prints
 `Resource instance cannot be destroyed` and leaves an `errored_test.tfstate`
@@ -120,7 +140,7 @@ line length is not checked there.
 <!-- markdownlint-disable MD013 -->
 <!-- BEGIN GENERATED CI DESCRIPTION -->
 
-This section is generated from the workflow files in `.github/workflows/`. Do not edit between the two marker lines: a change here is refused the next time it is regenerated. Anything outside the markers is kept as written.
+This section is generated from the workflow files in `.github/workflows/`. Do not edit between the two marker lines: a change here is refused the next time it is regenerated. Anything outside the markers is kept as written. Each workflow's file digest below goes out of date with any change to that file, including a change to a step this section does not describe.
 
 ## What CI does
 
@@ -140,6 +160,8 @@ This section is generated from the workflow files in `.github/workflows/`. Do no
 ## Details
 
 ### CI (`ci.yml`)
+
+File digest: `sha256:3c3af1aa9d8c9af6`
 
 Runs on:
 
@@ -161,5 +183,5 @@ Runs on:
 
 - What it does: Runs the same formatting check, validation and tests as the terraform job, under the pinned OpenTofu release, checked against its published checksum.
 
-<!-- END GENERATED CI DESCRIPTION sha256:46f76a47dd6c8206 -->
+<!-- END GENERATED CI DESCRIPTION sha256:723f16dd9a9fd922 -->
 <!-- markdownlint-restore -->

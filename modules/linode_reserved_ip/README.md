@@ -8,7 +8,7 @@ a separate assignment (see `linode_reserved_ip_assignment`) puts it there.
 
 ```hcl
 module "reserved_ip" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip?ref=v3.3.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_reserved_ip?ref=v3.4.0"
 
   region = "us-east"
   tags   = ["prod", "web"]
@@ -23,13 +23,13 @@ module "reserved_ip" {
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
-| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.10 |
+| <a name="requirement_linode"></a> [linode](#requirement\_linode) | ~> 4.7 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.10 |
+| <a name="provider_linode"></a> [linode](#provider\_linode) | ~> 4.7 |
 
 ## Modules
 

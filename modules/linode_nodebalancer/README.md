@@ -9,7 +9,7 @@ Backend listeners and nodes are declared separately via the
 
 ```hcl
 module "nodebalancer" {
-  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer?ref=v3.3.0"
+  source = "github.com/Harleypig-LLC/linode-foundation-fabric//modules/linode_nodebalancer?ref=v3.4.0"
 
   label                = "web-lb"
   region               = "us-east"
